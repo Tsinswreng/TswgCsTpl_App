@@ -12,8 +12,8 @@ using TswgCsTpl.Server.Db.Migrations;
 using TswgCsTpl.Server.Domains.User;
 using TswgCsTpl.Server.Domains.User.Dao;
 using TswgCsTpl.Server.Domains.User.Svc;
-using TswgCsTpl.Shared.User.Models.Po;
-using TswgCsTpl.Shared.User.Svc;
+using TswgCsTpl.Domains.User.Models.Po;
+using TswgCsTpl.Domains.User.Svc;
 
 [Doc($$"""
 服務端的依賴注入裝配（程序集 `TswgCsTpl.Server` → {nameof(DiServer)}）。

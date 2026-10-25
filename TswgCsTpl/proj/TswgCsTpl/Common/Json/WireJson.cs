@@ -24,11 +24,11 @@ using Tsinswreng.CsErr.Results;
 #Eg[
 	```cs
 	// 服務端：成功帶數據 / 只回錯誤
-	Results.Text(WireJson.Ans(new RespUser{ /* … */ }), "application/json; charset=utf-8");
+	Results.Text(WireJson.Ans(new ResUser{ /* … */ }), "application/json; charset=utf-8");
 	var Body = WireJson.Err([TeView]);
 
 	// 前端：把響應體還原成 Data，或把錯誤包絡拋成 TypedErr
-	var User = WireJson.ReadAns<RespUser>(Body);
+	var User = WireJson.ReadAns<ResUser>(Body);
 	```
 ]
 """)]

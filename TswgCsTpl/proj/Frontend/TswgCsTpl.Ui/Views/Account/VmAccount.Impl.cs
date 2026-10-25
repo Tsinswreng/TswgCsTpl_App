@@ -5,8 +5,8 @@ using Tsinswreng.CsCore;
 using Tsinswreng.CsErr;
 using Tsinswreng.CsI18n;
 using TswgCsTpl.Infra.I18n;
-using TswgCsTpl.Shared.User.Models.Req;
-using TswgCsTpl.Shared.User.Svc;
+using TswgCsTpl.Domains.User.Dto;
+using TswgCsTpl.Domains.User.Svc;
 using TswgCsTpl.Ui.Client;
 
 public partial class VmAccount {

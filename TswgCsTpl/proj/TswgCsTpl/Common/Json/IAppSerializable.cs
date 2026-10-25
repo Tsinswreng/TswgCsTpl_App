@@ -10,18 +10,18 @@ using Tsinswreng.CsCore;
 （漏了不會編譯錯，只會在 AOT 執行期才炸），故改成「型別自己聲明」＋「腳本掃描生成」。
 
 *誰在掃*：`proj/TswgCsTpl.Scripts` 的 `GenAppJsonCtx`——用 Roslyn 載入本專案、
-收集所有實現／繼承本接口的型別（含繼承它的接口，例如 `IPoBase`），產出
+收集所有實現／繼承本接口的型別（含繼承它的接口，例如 `IAppPoBase`），產出
 `proj/TswgCsTpl/Tsinswreng.SrcGen/TswgCsTpl.Gen.g.cs`。
 
 *要打在哪*：打在「會被 JSON 碰到的介面或具體類型」上，而不是每個實作類各打一次——
-例如打在 `IPoBase` 上，三個實體就都自動被收集。
+例如打在 `IAppPoBase` 上，三個實體就都自動被收集。
 外部型別（例如 `WebAns<T>`、`TypedErrView`）無法實作本接口，改由生成器的
 `ExtraJsonTypes` 清單顯式列出。
 
 #Eg[
 	```cs
 	// 實體：打在公共介面上，全部實體一起被收集
-	public interface IPoBase : IAppSerializable { /* … */ }
+	public interface IAppPoBase : IAppSerializable { /* … */ }
 
 	// 傳輸對象：直接打在具體類上
 	public class ReqLogin : IAppSerializable { /* … */ }

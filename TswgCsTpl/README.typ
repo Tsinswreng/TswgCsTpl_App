@@ -273,7 +273,7 @@ App.DiOrMk
 
 #H[用戶系統][
 	一套可直接用的「註冊／登錄／退出登錄」：
-	共享契約在 `proj/TswgCsTpl/Shared/User`、後端在 `proj/TswgCsTpl.Server`、前端在
+	共享契約在 `proj/TswgCsTpl/Domains/User`、後端在 `proj/TswgCsTpl.Server`、前端在
 	`proj/Frontend/TswgCsTpl.Ui/Client` 與 `Views/User`。
 
 	#H[分層][

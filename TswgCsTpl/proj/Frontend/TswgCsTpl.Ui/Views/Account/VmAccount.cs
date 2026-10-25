@@ -2,7 +2,7 @@ namespace TswgCsTpl.Ui.Views.Account;
 
 using Tsinswreng.CsCore;
 using TswgCsTpl.Common;
-using TswgCsTpl.Shared.User.Svc;
+using TswgCsTpl.Domains.User.Svc;
 using TswgCsTpl.Ui.Client;
 using TswgCsTpl.Ui.Infra;
 

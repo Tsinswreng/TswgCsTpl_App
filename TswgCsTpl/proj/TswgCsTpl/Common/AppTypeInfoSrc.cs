@@ -11,7 +11,7 @@ using TswgCsTpl.Infra.Json;
 NativeAOT 下可用），沒登記的再落到 {nameof(ReflTypeInfoSrc)} 兜底。
 
 *為何要這條順序、而不是讓實體走反射*：CsSql 建表時要枚舉實體成員；在 AOT 下反射成員會被裁剪，
-故凡是「要當表用的實體」都必須能被來源靜態列舉。實體靠 `IPoBase : IAppSerializable` 進
+故凡是「要當表用的實體」都必須能被來源靜態列舉。實體靠 `IAppPoBase : IAppSerializable` 進
 {{nameof(AppJsonCtx)}}，於是它們走第一條來源，不需要反射。
 
 *為何傳 {nameof(AppJsonCtx.WireOptions)} 而不是 {{nameof(AppJsonCtx)}}.Default*：

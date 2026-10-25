@@ -3,12 +3,13 @@ namespace TswgCsTpl.Server.Db;
 using Npgsql;
 using Tsinswreng.CsCore;
 using Tsinswreng.CsSql;
+using Tsinswreng.CsEntity;
 using Tsinswreng.CsSql.Postgres;
 using TswgCsTpl.Infra;
-using TswgCsTpl.Shared.Ids;
+using TswgCsTpl.Common.Entity;
 using TswgCsTpl.Server.Infra.Cfg;
-using TswgCsTpl.Shared.Base;
-using TswgCsTpl.Shared.User.Models.Po;
+using TswgCsTpl.Common.Entity;
+using TswgCsTpl.Domains.User.Models.Po;
 
 [Doc($$"""
 PostgreSQL 數據源與表管理器的持有者。
@@ -55,7 +56,7 @@ public class ServerTblMgr : PostgresTblMgr {
 	```cs
 	var Tbl = Mk<PoUser>("User");
 	Mgr.AddTbl(Tbl.Tbl);
-	PoBaseTblCfg.CfgPoBase(Tbl);
+	PoBaseTblCfg.CfgAppPoBase(Tbl);
 	Tbl.Tbl.Col(nameof(PoUser.Id)).MapType(IdUser.MkTypeMapFn());
 	```
 ]
@@ -89,7 +90,7 @@ public class ServerTblMgrIniter {
 		Mgr.AddTbl(TblUser.Tbl);
 		{
 			var o = TblUser;
-			PoBaseTblCfg.CfgPoBase(o);
+			PoBaseTblCfg.CfgAppPoBase(o);
 			o.Tbl.Col(nameof(PoUser.Id)).MapType(IdUser.MkTypeMapFn());
 
 			// 登錄名：未刪行內唯一，且排除空字符串——否則第二個「沒填」的用戶會撞約束。
@@ -114,7 +115,7 @@ public class ServerTblMgrIniter {
 		Mgr.AddTbl(TblPassword.Tbl);
 		{
 			var o = TblPassword;
-			PoBaseTblCfg.CfgPoBase(o);
+			PoBaseTblCfg.CfgAppPoBase(o);
 			o.Tbl.Col(nameof(PoPassword.Id)).MapType(IdPassword.MkTypeMapFn());
 			o.Tbl.Col(nameof(PoPassword.UserId)).MapType(IdUser.MkTypeMapFn());
 			o.Tbl.Col(nameof(PoPassword.Algo)).MapEnumToInt32<PoPassword.EAlgo>();
@@ -126,7 +127,7 @@ public class ServerTblMgrIniter {
 		Mgr.AddTbl(TblSession.Tbl);
 		{
 			var o = TblSession;
-			PoBaseTblCfg.CfgPoBase(o);
+			PoBaseTblCfg.CfgAppPoBase(o);
 			o.Tbl.Col(nameof(PoSession.Id)).MapType(IdSession.MkTypeMapFn());
 			o.Tbl.Col(nameof(PoSession.UserId)).MapType(IdUser.MkTypeMapFn());
 			// 摘要本身是 bytea，不需要額外型別映射。

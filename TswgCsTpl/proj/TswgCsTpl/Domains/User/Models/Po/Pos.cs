@@ -1,7 +1,7 @@
-namespace TswgCsTpl.Shared.User.Models.Po;
+namespace TswgCsTpl.Domains.User.Models.Po;
 
 using Tsinswreng.CsSql;
-using TswgCsTpl.Shared.Base;
+using TswgCsTpl.Common.Entity;
 
 [Doc($$"""
 用戶實體。
@@ -10,7 +10,7 @@ using TswgCsTpl.Shared.Base;
 （建表見服務端的表管理器）。兩者都允許為空字符串，故索引條件裡排除空值，
 否則第二個「沒填郵箱」的用戶會被唯一約束擋住。
 """)]
-public partial class PoUser : PoBase, I_Id<IdUser> {
+public partial class PoUser: AppPoBase, I_Id<IdUser> {
 	[Doc("主鍵。新建實例即生成新 Id（ULID），故插入前不必另外取號。")]
 	public IdUser Id { get; set; } = new();
 
@@ -33,7 +33,7 @@ public partial class PoUser : PoBase, I_Id<IdUser> {
 *為何存算法與迭代次數*：哈希參數會隨硬件升級而上調，
 舊記錄必須能用它自己的參數驗證，否則升參數等於讓所有人登不進來。
 """)]
-public partial class PoPassword : PoBase, I_Id<IdPassword> {
+public partial class PoPassword: AppPoBase, I_Id<IdPassword> {
 	[Doc("主鍵。")]
 	public IdPassword Id { get; set; } = new();
 
@@ -69,7 +69,7 @@ public partial class PoPassword : PoBase, I_Id<IdPassword> {
 *退出登錄*：把 `{nameof(RevokeAt)}` 寫成當前時刻；驗證時要求它為 0。
 不刪行是為了保留「這個令牌何時被撤銷」這一資訊。
 """)]
-public partial class PoSession : PoBase, I_Id<IdSession> {
+public partial class PoSession: AppPoBase, I_Id<IdSession> {
 	[Doc("主鍵。")]
 	public IdSession Id { get; set; } = new();
 

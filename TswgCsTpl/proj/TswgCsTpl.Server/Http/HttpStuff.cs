@@ -9,8 +9,8 @@ using Tsinswreng.CsCore;
 using Tsinswreng.CsErr;
 using TswgCsTpl.Infra.Json;
 using TswgCsTpl.Infra.Url;
-using TswgCsTpl.Shared.User.Models.Req;
-using TswgCsTpl.Shared.User.Svc;
+using TswgCsTpl.Domains.User.Dto;
+using TswgCsTpl.Domains.User.Svc;
 
 [Doc("HTTP 響應統一包成 `WebAns<T>`（Data＋Errors），故前端只需要一種解析路徑。")]
 public static class HttpRtn {

@@ -1,8 +1,8 @@
-namespace TswgCsTpl.Shared.User.Svc;
+namespace TswgCsTpl.Domains.User.Svc;
 
 using Tsinswreng.CsCore;
-using TswgCsTpl.Shared.User.Models.Req;
-using TswgCsTpl.Shared.User.Models.Resp;
+using TswgCsTpl.Domains.User.Dto;
+using TswgCsTpl.Domains.User.Dto;
 
 [Doc($$"""
 用戶服務契約。**服務端與客戶端共用同一個接口**：
@@ -31,7 +31,7 @@ public interface ISvcUser {
 	#Rtn[令牌與用戶摘要。]
 	#Throw[{{nameof(KeysErr.User.PasswordNotMatch)}}][身份不存在或密碼錯誤時（刻意不區分，防用戶枚舉）。]
 	""")]
-	public Task<RespLogin> Login(ReqLogin Req, CT Ct);
+	public Task<ResLogin> Login(ReqLogin Req, CT Ct);
 
 	[Doc($$"""
 	退出登錄：撤銷當前令牌。重複調用是安全的（令牌已失效時仍然成功返回）。
@@ -45,7 +45,7 @@ public interface ISvcUser {
 	#Throw[{{nameof(KeysErr.User.NotLogin)}}][未攜帶令牌時。]
 	#Throw[{{nameof(KeysErr.User.TokenExpired)}}][令牌過期或已被撤銷時。]
 	""")]
-	public Task<RespUser> Me(CT Ct);
+	public Task<ResUser> Me(CT Ct);
 }
 
 

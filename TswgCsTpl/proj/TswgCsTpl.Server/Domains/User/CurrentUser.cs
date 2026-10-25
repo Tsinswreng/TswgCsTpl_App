@@ -1,7 +1,7 @@
 namespace TswgCsTpl.Server.Domains.User;
 
 using Tsinswreng.CsCore;
-using TswgCsTpl.Shared.User.Models.Po;
+using TswgCsTpl.Domains.User.Models.Po;
 
 [Doc("當前請求的登錄身份。由認證中間件填寫、業務服務只讀。作用域＝一次請求（Scoped）。")]
 public interface ICurrentUser {

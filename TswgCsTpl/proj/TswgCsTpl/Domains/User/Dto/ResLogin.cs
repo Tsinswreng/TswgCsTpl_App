@@ -1,4 +1,4 @@
-namespace TswgCsTpl.Shared.User.Models.Resp;
+namespace TswgCsTpl.Domains.User.Dto;
 
 using Tsinswreng.CsCore;
 using TswgCsTpl.Infra.Json;
@@ -10,7 +10,7 @@ using TswgCsTpl.Infra.Json;
 對外形態一律用它的 Low64Base 字符串（22 字元、URL 安全），客戶端用 `IdUser.FromLow64Base` 還原。
 這樣也避免了給每個 Id 寫一個 JSON 轉換器。
 """)]
-public class RespLogin : IAppSerializable {
+public class ResLogin : IAppSerializable {
 	[Doc("用戶 Id（Low64Base 字符串）。")]
 	public str UserId { get; set; } = "";
 
@@ -25,19 +25,4 @@ public class RespLogin : IAppSerializable {
 
 	[Doc("令牌過期時間（UTC 毫秒）。客戶端可據此提前提示重新登錄。")]
 	public i64 AccessTokenExpireAt { get; set; }
-}
-
-[Doc("當前用戶信息。用於「我」頁面與登錄狀態校驗。")]
-public class RespUser : IAppSerializable {
-	[Doc("用戶 Id（Low64Base 字符串）。")]
-	public str UserId { get; set; } = "";
-
-	[Doc("登錄名。")]
-	public str UniqName { get; set; } = "";
-
-	[Doc("暱稱，可空。")]
-	public str? NickName { get; set; }
-
-	[Doc("郵箱。")]
-	public str Email { get; set; } = "";
 }

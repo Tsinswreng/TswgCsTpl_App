@@ -9,10 +9,10 @@ using TswgCsTpl.Server.Db.Migrations;
 using TswgCsTpl.Server.Domains.User.Dao;
 using TswgCsTpl.Server.Infra;
 using TswgCsTpl.Server.Infra.Cfg;
-using TswgCsTpl.Shared.User.Models.Po;
-using TswgCsTpl.Shared.User.Models.Req;
-using TswgCsTpl.Shared.User.Models.Resp;
-using TswgCsTpl.Shared.User.Svc;
+using TswgCsTpl.Domains.User.Models.Po;
+using TswgCsTpl.Domains.User.Dto;
+using TswgCsTpl.Domains.User.Dto;
+using TswgCsTpl.Domains.User.Svc;
 
 [Doc($$"""
 密碼哈希。
@@ -119,7 +119,7 @@ public class ValidSession {
 """)]
 public interface ISvcSession {
 	[Doc("簽發一個新會話並回傳登錄響應（含令牌原文，僅此一次）。")]
-	Task<RespLogin> Issue(IDbFnCtx Ctx, PoUser User, CT Ct);
+	Task<ResLogin> Issue(IDbFnCtx Ctx, PoUser User, CT Ct);
 
 	[Doc("驗證令牌；無效／過期／已撤銷時回 null（中間件據此判定匿名）。")]
 	Task<ValidSession?> Validate(str Token, CT Ct);
@@ -151,7 +151,7 @@ public class SvcSession : ISvcSession {
 		return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 	}
 
-	public async Task<RespLogin> Issue(IDbFnCtx Ctx, PoUser User, CT Ct) {
+	public async Task<ResLogin> Issue(IDbFnCtx Ctx, PoUser User, CT Ct) {
 		// 1: 令牌原文只在響應裡出現，庫裡只落摘要。
 		var Token = SvcToken.MkToken();
 		var Days = ServerCfg.Inst.GetI32(KeysServerCfg.Auth.TokenExpireDays, 14);
@@ -165,7 +165,7 @@ public class SvcSession : ISvcSession {
 		};
 		await RepoSession.OrdAdd(Ctx, AsyE.One(Row), Ct);
 		// 2: 回傳的摘要信息供界面直接顯示，省一次查詢。
-		return new RespLogin {
+		return new ResLogin {
 			UserId = User.Id.ToString(),
 			UniqName = User.UniqName,
 			NickName = User.NickName,
@@ -292,7 +292,7 @@ public class SvcUser : ISvcUser {
 		});
 	}
 
-	public async Task<RespLogin> Login(ReqLogin Req, CT Ct) {
+	public async Task<ResLogin> Login(ReqLogin Req, CT Ct) {
 		if (string.IsNullOrWhiteSpace(Req.Identity) || string.IsNullOrEmpty(Req.Password)) {
 			throw KeysErr.Common.ArgErr__.ToErr(nameof(ReqLogin.Identity));
 		}
@@ -325,7 +325,7 @@ public class SvcUser : ISvcUser {
 		});
 	}
 
-	public async Task<RespUser> Me(CT Ct) {
+	public async Task<ResUser> Me(CT Ct) {
 		if (Current.UserId == default(IdUser)) {
 			throw KeysErr.User.NotLogin.ToErr();
 		}
@@ -335,7 +335,7 @@ public class SvcUser : ISvcUser {
 			if (User is null) {
 				throw KeysErr.User.NotLogin.ToErr();
 			}
-			return new RespUser {
+			return new ResUser {
 				UserId = User.Id.ToString(),
 				UniqName = User.UniqName,
 				NickName = User.NickName,

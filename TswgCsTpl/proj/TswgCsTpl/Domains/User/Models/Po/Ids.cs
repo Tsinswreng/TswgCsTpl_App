@@ -1,4 +1,4 @@
-namespace TswgCsTpl.Shared.User.Models.Po;
+namespace TswgCsTpl.Domains.User.Models.Po;
 
 using StronglyTypedIds;
 using TswgCsTpl.Common.Entity;

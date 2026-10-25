@@ -30,8 +30,8 @@ internal static partial class GenAppJsonCtx {
 	/// 這裡都是傳輸包絡相關的型別（`WebAns` 是泛型閉包，不能打標記）。
 	static readonly str[] ExtraJsonTypes = [
 		// 成功響應：每個端點一個具體閉包，源生成器才知道 Data 要按什麼寫。
-		"global::Tsinswreng.CsErr.Results.WebAns<global::TswgCsTpl.Shared.User.Models.Resp.RespLogin>",
-		"global::Tsinswreng.CsErr.Results.WebAns<global::TswgCsTpl.Shared.User.Models.Resp.RespUser>",
+		"global::Tsinswreng.CsErr.Results.WebAns<global::TswgCsTpl.Domains.User.Dto.ResLogin>",
+		"global::Tsinswreng.CsErr.Results.WebAns<global::TswgCsTpl.Domains.User.Dto.ResUser>",
 		// 「空數據 + 錯誤」這種場合用 obj，Data 為 null，不涉及多態。
 		"global::Tsinswreng.CsErr.Results.WebAns<global::System.Object>",
 		// 錯誤包絡按介面型別序列化（GlobalErrHandler）。
@@ -70,7 +70,7 @@ internal static partial class GenAppJsonCtx {
 	[Doc($$"""
 	依全限定名找標記接口，收集編譯單元裡所有實現／繼承它的命名型別。
 
-	*為何也要收介面*：標記打在 `IPoBase`／`IIdUInt128` 這類公共介面上，
+	*為何也要收介面*：標記打在 `IAppPoBase`／`IAppIdU128` 這類公共介面上，
 	介面本身也該有 metadata（按介面型別序列化時要用）。
 	*為何要排序*：生成檔會入庫，成員順序一變就是整檔 diff；按全限定名排序可保證輸出穩定。
 	""")]
@@ -135,7 +135,7 @@ internal static partial class GenAppJsonCtx {
 		var JsonLines = string.Join('\n', AppTypes.Select(T => JsonSerializablePair(FullName(T))));
 		var ExtraLines = string.Join('\n', ExtraJsonTypes.Select(T => $"[JsonSerializable(typeof({T}))]"));
 		var ConverterLines = string.Join('\n', RawTypes.Select(
-			T => $"\t\t\tnew global::Tsinswreng.CsJson.JsonConvtr<{FullName(T)}>(),"
+			T => $"\t\t\tnew global::TswgCsTpl.Infra.Json.JsonConvtr<{FullName(T)}>(),"
 		));
 
 		return $$"""

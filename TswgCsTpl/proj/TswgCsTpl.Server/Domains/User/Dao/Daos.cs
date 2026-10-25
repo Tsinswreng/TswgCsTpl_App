@@ -2,7 +2,7 @@ namespace TswgCsTpl.Server.Domains.User.Dao;
 
 using Tsinswreng.CsCore;
 using Tsinswreng.CsSql;
-using TswgCsTpl.Shared.User.Models.Po;
+using TswgCsTpl.Domains.User.Models.Po;
 
 [Doc($$"""
 用戶表的查詢（CsSql 構造型拼接）。

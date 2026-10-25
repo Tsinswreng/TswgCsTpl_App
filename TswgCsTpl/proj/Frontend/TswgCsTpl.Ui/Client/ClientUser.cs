@@ -7,9 +7,9 @@ using Tsinswreng.CsErr;
 using TswgCsTpl.Common;
 using TswgCsTpl.Infra.Json;
 using TswgCsTpl.Infra.Url;
-using TswgCsTpl.Shared.User.Models.Req;
-using TswgCsTpl.Shared.User.Models.Resp;
-using TswgCsTpl.Shared.User.Svc;
+using TswgCsTpl.Domains.User.Dto;
+using TswgCsTpl.Domains.User.Dto;
+using TswgCsTpl.Domains.User.Svc;
 
 [Doc($$"""
 極簡 HTTP 調用門面。
@@ -153,8 +153,8 @@ public class ClientUser : ISvcUser {
 		return NIL;
 	}
 
-	public async Task<RespLogin> Login(ReqLogin Req, CT Ct) {
-		var R = await Http.Post<ReqLogin, RespLogin>(KeysUrl.User.Login, Req, null, Ct)
+	public async Task<ResLogin> Login(ReqLogin Req, CT Ct) {
+		var R = await Http.Post<ReqLogin, ResLogin>(KeysUrl.User.Login, Req, null, Ct)
 			?? throw KeysErr.User.PasswordNotMatch.ToErr();
 		// 登錄成功即寫入會話，之後所有請求自動帶上令牌。
 		Session.Token = R.AccessToken;
@@ -173,8 +173,8 @@ public class ClientUser : ISvcUser {
 		return NIL;
 	}
 
-	public async Task<RespUser> Me(CT Ct) {
-		var R = await Http.Get<RespUser>(KeysUrl.User.Me, Session.Token, Ct)
+	public async Task<ResUser> Me(CT Ct) {
+		var R = await Http.Get<ResUser>(KeysUrl.User.Me, Session.Token, Ct)
 			?? throw KeysErr.User.NotLogin.ToErr();
 		return R;
 	}
