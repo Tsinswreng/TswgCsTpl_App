@@ -3,7 +3,7 @@ namespace TswgCsTpl.Ui;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using TswgCsTpl.Common;
+using TswgCsTpl.Infra;
 using TswgCsTpl.Ui.Views.Main;
 
 [Doc(@$"應用實例：四個入口層（Windows／Linux／Android／Browser）共用同一份。

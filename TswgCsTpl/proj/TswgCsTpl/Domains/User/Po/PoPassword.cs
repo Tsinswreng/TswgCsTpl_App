@@ -3,7 +3,7 @@ namespace TswgCsTpl.Domains.User.Po;
 using Tsinswreng.CsCore;
 using Tsinswreng.CsSql;
 using StronglyTypedIds;
-using TswgCsTpl.Common.Entity;
+using TswgCsTpl.Infra.Entity;
 
 
 [StronglyTypedId(ConstStrongTypeIdTemplate.UInt128)]

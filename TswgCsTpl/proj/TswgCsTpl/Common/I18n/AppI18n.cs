@@ -2,7 +2,7 @@ namespace TswgCsTpl.Infra.I18n;
 
 using Tsinswreng.CsCore;
 using Tsinswreng.CsI18n;
-using TswgCsTpl.Common;
+using TswgCsTpl.Infra;
 
 [Doc($$"""
 本應用的 i18n 門面——**只剩應用自己的決定**：有哪幾種語言、默認哪一種、語言包放哪。

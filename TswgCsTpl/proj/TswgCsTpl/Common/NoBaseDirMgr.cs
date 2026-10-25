@@ -1,4 +1,4 @@
-namespace TswgCsTpl.Common;
+namespace TswgCsTpl.Infra;
 
 [Doc($$"""
 沒有檔案系統的宿主（Browser／WASM）用的 {nameof(I_GetBaseDir)} 實現。

@@ -2,7 +2,7 @@ namespace TswgCsTpl.Ui;
 
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCore;
-using TswgCsTpl.Common;
+using TswgCsTpl.Infra;
 using TswgCsTpl.Domains.User.Svc;
 using TswgCsTpl.Ui.Client;
 using TswgCsTpl.Ui.Views.Main;

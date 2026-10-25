@@ -1,4 +1,4 @@
-namespace TswgCsTpl.Common.Entity;
+namespace TswgCsTpl.Infra.Entity;
 using Tsinswreng.CsSql;
 using TswgCsTpl.Infra.Json;
 using Tsinswreng.CsEntity.CsSql;

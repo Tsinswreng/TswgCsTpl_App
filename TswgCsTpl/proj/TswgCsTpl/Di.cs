@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using TswgCsTpl.Common;
+using TswgCsTpl.Infra;
 namespace TswgCsTpl;
 [Doc("全局依賴注入管理")]
 public class Di {

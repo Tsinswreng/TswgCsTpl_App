@@ -6,9 +6,9 @@ using Tsinswreng.CsSql;
 using Tsinswreng.CsEntity;
 using Tsinswreng.CsSql.Postgres;
 using TswgCsTpl.Infra;
-using TswgCsTpl.Common.Entity;
+using TswgCsTpl.Infra.Entity;
 using TswgCsTpl.Server.Infra.Cfg;
-using TswgCsTpl.Common.Entity;
+using TswgCsTpl.Infra.Entity;
 using TswgCsTpl.Domains.User.Models.Po;
 
 [Doc($$"""

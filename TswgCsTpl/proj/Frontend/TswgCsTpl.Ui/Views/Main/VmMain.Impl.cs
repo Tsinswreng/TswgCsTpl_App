@@ -1,6 +1,6 @@
 namespace TswgCsTpl.Ui.Views.Main;
 
-using TswgCsTpl.Common;
+using TswgCsTpl.Infra;
 
 public partial class VmMain{
 

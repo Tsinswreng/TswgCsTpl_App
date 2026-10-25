@@ -1,7 +1,7 @@
-namespace TswgCsTpl.Common.Log;
+namespace TswgCsTpl.Infra.Log;
 
 using Microsoft.Extensions.Logging;
-using TswgCsTpl.Common;
+using TswgCsTpl.Infra;
 
 [Doc($$"""
 把日誌追加寫進「應用儲存區／logs/」下某個檔案的 {nameof(ILogger)}。

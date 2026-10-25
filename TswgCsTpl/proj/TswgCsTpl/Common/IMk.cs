@@ -1,4 +1,4 @@
-namespace TswgCsTpl.Common;
+namespace TswgCsTpl.Infra;
 
 public interface IMk<T>
 	where T : class

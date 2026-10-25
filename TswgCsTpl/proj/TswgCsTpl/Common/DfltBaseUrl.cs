@@ -1,4 +1,4 @@
-namespace TswgCsTpl.Common;
+namespace TswgCsTpl.Infra;
 
 using Tsinswreng.CsCore;
 

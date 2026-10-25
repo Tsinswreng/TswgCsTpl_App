@@ -3,7 +3,7 @@ namespace TswgCsTpl.Domains.User.Po;
 using Tsinswreng.CsCore;
 using Tsinswreng.CsSql;
 using StronglyTypedIds;
-using TswgCsTpl.Common.Entity;
+using TswgCsTpl.Infra.Entity;
 using Tsinswreng.CsTempus;
 
 [Doc("登錄會話 Id。一個會話＝一次登錄簽發的令牌；退出登錄即撤銷它。")]

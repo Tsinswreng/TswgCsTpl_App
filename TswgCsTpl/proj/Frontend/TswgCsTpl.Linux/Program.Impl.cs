@@ -6,7 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 
 using Microsoft.Extensions.DependencyInjection;
 
-using TswgCsTpl.Common;
+using TswgCsTpl.Infra;
 using TswgCsTpl.Log;
 using TswgCsTpl.Ui;
 

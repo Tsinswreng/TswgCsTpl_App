@@ -7,12 +7,12 @@ namespace TswgCsTpl.Infra.Json;
 using System.Text.Json.Serialization;
 
 // ===== AppJsonCtx：JsonSerializable 註冊（必須集中於此宣告）=====
-[JsonSerializable(typeof(global::TswgCsTpl.Common.Entity.IAppPoBase))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Common.Entity.IAppPoBase>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Common.Entity.AppPoBase))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Common.Entity.AppPoBase>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Common.Entity.IAppIdU128))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Common.Entity.IAppIdU128>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.IAppPoBase))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.IAppPoBase>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.AppPoBase))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.AppPoBase>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.IAppIdU128))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.IAppIdU128>))]
 [JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Models.Po.IdPassword))]
 [JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Models.Po.IdPassword>))]
 [JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Models.Po.IdSession))]
