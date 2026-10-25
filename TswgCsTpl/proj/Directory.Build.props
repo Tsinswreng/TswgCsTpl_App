@@ -7,7 +7,8 @@
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Tsinswreng.CsCore" Version="0.0.1-alpha" />
+		<!-- 先用本地引用 -->
+		<!-- <PackageReference Include="Tsinswreng.CsCore" Version="0.0.1-alpha" /> -->
 		<Compile Include="../TypeAlias.cs" />
 	</ItemGroup>
 	<ItemGroup>
@@ -19,6 +20,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Tsinswreng.CsLog" Version="0.0.1-alpha" />
+		<PackageReference Include="Tsinswreng.CsTempus" Version="0.0.1-alpha" />
 	</ItemGroup>
 
 	<!-- ── 本地基礎庫 ──
@@ -34,6 +36,7 @@
 		 前端專案（Frontend\ 下）有自己的一份 Directory.Build.props，不會繼承本檔；
 		 它們經由「Ui 引用業務項目」的 ProjectReference 轉傳取得這些依賴，故不必重複宣告。 -->
 	<ItemGroup>
+		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsCore/proj/Tsinswreng.CsCore/Tsinswreng.CsCore.csproj" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsKeyNode/proj/Tsinswreng.CsKeyNode/Tsinswreng.CsKeyNode.csproj" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsErr/proj/Tsinswreng.CsErr/Tsinswreng.CsErr.csproj" />
 		<!-- WebAns/IWebAns/TypedErrView 都在 CsErr.Results（傳輸包絡），不是 CsErr 本體。
@@ -45,6 +48,7 @@
 		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsU128Id/proj/Tsinswreng.CsU128Id/Tsinswreng.CsU128Id.csproj" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsRefl/proj/Tsinswreng.CsRefl/Tsinswreng.CsRefl.csproj" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsSql/proj/Tsinswreng.CsSql/Tsinswreng.CsSql.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsEntity/proj/Tsinswreng.CsEntity/Tsinswreng.CsEntity.csproj" />
 	</ItemGroup>
 
 	<!-- ── 強類型 Id ──

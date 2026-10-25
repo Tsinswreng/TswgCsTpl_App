@@ -3,7 +3,6 @@ namespace TswgCsTpl.Shared.User.Models.Po;
 using StronglyTypedIds;
 using TswgCsTpl.Shared.Ids;
 
-[Doc("用戶 Id。以 UInt128（ULID）為底，對外是 22 字元的 Low64Base 字符串。")]
 [StronglyTypedId(ConstStrongTypeIdTemplate.UInt128)]
 public partial struct IdUser {
 }
