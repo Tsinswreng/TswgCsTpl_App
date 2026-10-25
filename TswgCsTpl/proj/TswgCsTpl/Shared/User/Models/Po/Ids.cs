@@ -1,7 +1,7 @@
 namespace TswgCsTpl.Shared.User.Models.Po;
 
 using StronglyTypedIds;
-using TswgCsTpl.Shared.Ids;
+using TswgCsTpl.Common.Entity;
 
 [StronglyTypedId(ConstStrongTypeIdTemplate.UInt128)]
 public partial struct IdUser {

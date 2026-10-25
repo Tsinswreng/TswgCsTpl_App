@@ -1,9 +1,9 @@
-namespace TswgCsTpl.Shared.Base;
-
+namespace TswgCsTpl.Common.Entity;
 using Tsinswreng.CsSql;
 using TswgCsTpl.Infra.Json;
-using Tsinswreng.CsEntity;
 using Tsinswreng.CsEntity.CsSql;
+using Tsinswreng.CsEntity;
+
 public interface IAppPoBase : IBasePoBase,IAppSerializable {
 
 }

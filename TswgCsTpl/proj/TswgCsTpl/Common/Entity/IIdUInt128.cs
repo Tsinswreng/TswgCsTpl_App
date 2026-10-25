@@ -1,4 +1,4 @@
-namespace TswgCsTpl.Shared.Ids;
+namespace TswgCsTpl.Common.Entity;
 using TswgCsTpl.Infra.Json;
 
 public interface IAppIdU128: Tsinswreng.CsEntity.IIdU128, IAppSerializable{}
