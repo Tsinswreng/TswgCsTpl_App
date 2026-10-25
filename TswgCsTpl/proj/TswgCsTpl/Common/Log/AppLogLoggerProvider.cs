@@ -1,4 +1,4 @@
-namespace TswgCsTpl.Log;
+namespace TswgCsTpl.Common.Log;
 
 using Microsoft.Extensions.Logging;
 using TswgCsTpl;
