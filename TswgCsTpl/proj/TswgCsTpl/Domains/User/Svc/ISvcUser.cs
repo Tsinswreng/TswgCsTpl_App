@@ -2,7 +2,6 @@ namespace TswgCsTpl.Domains.User.Svc;
 
 using Tsinswreng.CsCore;
 using TswgCsTpl.Domains.User.Dto;
-using TswgCsTpl.Domains.User.Dto;
 
 [Doc($$"""
 用戶服務契約。**服務端與客戶端共用同一個接口**：
