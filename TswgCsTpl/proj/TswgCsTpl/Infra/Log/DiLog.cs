@@ -10,7 +10,7 @@ using TswgCsTpl;
 四個宿主原本各自貼同一段「設 {nameof(AppLog)}.Inst 的內層實現 ＋ AddSingleton ＋ AddLogging」，
 改一處漏三處；收成 {nameof(AddAppLog)} 之後，入口只留一行，宿主之間只剩「傳哪個內層實現」這一處差異。
 """)]
-public static class IServiceCollectionExtn {
+public static class DiLog {
 	extension(IServiceCollection z) {
 		[Doc($$"""
 		把 {nameof(AppLog)} 接到容器，並指定本宿主的日誌去向。
