@@ -40,7 +40,9 @@ public class JsonConvtr<T> : JsonConverter<T>
 	*為何先 `ParseValue` 再分派*：裸值可能是字串（Low64Base）也可能是數字（時間戳之類），
 	本類不知道 `{{nameof(T)}}` 的約定，只知道它要一個 `object?`，故把 JSON 的形狀照實轉成 CLR 標量再交給 `{{nameof(I_ToDeSerialized.ToDeSerialized)}}`。
 	""")]
-	public sealed override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) {
+	public sealed override T Read(
+		ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options
+	) {
 		using var Doc = JsonDocument.ParseValue(ref reader);
 		var Ele = Doc.RootElement;
 		// 1: 只認字串與數字兩種裸值；其餘（null/物件/陣列）交給 ToDeSerialized 自己決定怎麼處理。

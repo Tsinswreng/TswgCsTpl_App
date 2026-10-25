@@ -1,3 +1,5 @@
+//不能寫using語句 否則源生成 謬 //不能用 record struct 只能写 struct
+//叵續ˣ定義無參構造器、蓋源生成器生成旹默認已給構造器。
 // StronglyTypedId 的模板檔：源生成器把 PLACEHOLDERID 換成 `[StronglyTypedId]` 標註的結構名。
 // 兩條硬約束（踩過就知道）：
 // - 本檔不能寫 using 語句，否則源生成產物會編譯失敗；故一律用全限定名。
@@ -14,26 +16,7 @@
 partial struct PLACEHOLDERID
 	: global::TswgCsTpl.Common.Entity.IAppIdU128
 	, global::System.IEquatable<PLACEHOLDERID>
-	, global::Tsinswreng.CsCore.IRawValueSerializable
 {
-	/// 從 JSON 讀出的裸值還原 Id：只認字串（Low64Base），其餘原樣退回。
-	object? global::Tsinswreng.CsCore.I_ToDeSerialized.ToDeSerialized(object? Obj){
-		if(Obj is global::System.String S){
-			return new PLACEHOLDERID(
-				global::Tsinswreng.CsU128Id.ToolU128Id.Low64BaseToUInt128(S)
-			);
-		}
-		return Obj;
-	}
-
-	/// 寫成 JSON 裸值：本身的 Low64Base 字串形式，與 ToString 一致。
-	object? global::Tsinswreng.CsCore.I_ToSerialized.ToSerialized(object? Obj){
-		if(Obj is PLACEHOLDERID){
-			return Obj.ToString();
-		}
-		return Obj;
-	}
-
 	/// 無參構造器即「新生成一個 Id」：用 ULID 填充 UInt128。
 	public PLACEHOLDERID():this(0){
 		Value = global::Tsinswreng.CsU128Id.ToolU128Id.NewUlid<
