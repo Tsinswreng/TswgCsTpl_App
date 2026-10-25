@@ -6,8 +6,8 @@ using Avalonia.Android;
 
 using Microsoft.Extensions.DependencyInjection;
 
-using TswgCsTpl.Common;
-using TswgCsTpl.Log;
+using TswgCsTpl.Infra;
+using TswgCsTpl.Infra.Log;
 
 public sealed partial class Application{
 

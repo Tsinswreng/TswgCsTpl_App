@@ -51,7 +51,7 @@
 			 理由：NuGet 上最新的 0.0.2-alpha 只有舊的 `GridStack`，
 			 現行規範要用的 `StackGrid`（Grid 的自動落號子類）只存在於本地倉庫源碼裡。
 			 發佈新套件後可換回 PackageReference。 -->
-		<ProjectReference Include="../../../../Tsinswreng.Avln.Grid/proj/Tsinswreng.Avln.Grid/Tsinswreng.Avln.Grid.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../../Tsinswreng.Avln.Grid/proj/Tsinswreng.Avln.Grid/Tsinswreng.Avln.Grid.csproj" />
 
 		<!-- ObservableObject／SetProperty：Vm 的屬性通知。 -->
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />

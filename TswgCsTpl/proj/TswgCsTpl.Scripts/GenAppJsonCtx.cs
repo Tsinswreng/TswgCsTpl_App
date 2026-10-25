@@ -12,7 +12,7 @@ using Tsinswreng.CsCore;
 *怎麼做*：用 Roslyn（MSBuildWorkspace）載入 `proj/TswgCsTpl/TswgCsTpl.csproj` 取得完整編譯，
 掃描兩個標記接口的實現者——
 `TswgCsTpl.Infra.Json.IAppSerializable`（要登記的型別）與
-`Tsinswreng.CsCore.IRawValueSerializable`（要轉換器的值類型）——
+`Tsinswreng.CsEntity.IIdU128`（要轉換器的強類型 Id）——
 然後產出單一檔案 `proj/TswgCsTpl/Tsinswreng.SrcGen/TswgCsTpl.Gen.g.cs`。
 
 *為何是手動跑、不是構建時自動跑*：生成物要入庫（否則首次複製模板會編不過），

@@ -12,7 +12,7 @@ using TswgCsTpl.Server.Db.Migrations;
 using TswgCsTpl.Server.Domains.User;
 using TswgCsTpl.Server.Domains.User.Dao;
 using TswgCsTpl.Server.Domains.User.Svc;
-using TswgCsTpl.Domains.User.Models.Po;
+using TswgCsTpl.Domains.User.Po;
 using TswgCsTpl.Domains.User.Svc;
 
 [Doc($$"""

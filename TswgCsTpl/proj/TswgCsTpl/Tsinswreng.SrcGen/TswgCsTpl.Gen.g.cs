@@ -7,24 +7,6 @@ namespace TswgCsTpl.Infra.Json;
 using System.Text.Json.Serialization;
 
 // ===== AppJsonCtx：JsonSerializable 註冊（必須集中於此宣告）=====
-[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.IAppPoBase))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.IAppPoBase>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.AppPoBase))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.AppPoBase>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.IAppIdU128))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.IAppIdU128>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Models.Po.IdPassword))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Models.Po.IdPassword>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Models.Po.IdSession))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Models.Po.IdSession>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Models.Po.IdUser))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Models.Po.IdUser>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Models.Po.PoPassword))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Models.Po.PoPassword>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Models.Po.PoSession))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Models.Po.PoSession>))]
-[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Models.Po.PoUser))]
-[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Models.Po.PoUser>))]
 [JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Dto.ReqLogin))]
 [JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Dto.ReqLogin>))]
 [JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Dto.ReqLogout))]
@@ -35,6 +17,24 @@ using System.Text.Json.Serialization;
 [JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Dto.ResLogin>))]
 [JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Dto.ResUser))]
 [JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Dto.ResUser>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Po.IdPassword))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Po.IdPassword>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Po.IdSession))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Po.IdSession>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Po.IdUser))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Po.IdUser>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Po.PoPassword))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Po.PoPassword>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Po.PoSession))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Po.PoSession>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Domains.User.Po.PoUser))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Domains.User.Po.PoUser>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.AppPoBase))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.AppPoBase>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.IAppIdU128))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.IAppIdU128>))]
+[JsonSerializable(typeof(global::TswgCsTpl.Infra.Entity.IAppPoBase))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::TswgCsTpl.Infra.Entity.IAppPoBase>))]
 [JsonSerializable(typeof(global::Tsinswreng.CsErr.Results.WebAns<global::TswgCsTpl.Domains.User.Dto.ResLogin>))]
 [JsonSerializable(typeof(global::Tsinswreng.CsErr.Results.WebAns<global::TswgCsTpl.Domains.User.Dto.ResUser>))]
 [JsonSerializable(typeof(global::Tsinswreng.CsErr.Results.WebAns<global::System.Object>))]
@@ -54,13 +54,13 @@ public partial class AppJsonCtx { }
 )]
 public partial class AppJsonCtx { }
 
-// ===== AppJsonCtx：強類型值之轉換器清單 =====
+// ===== AppJsonCtx：強類型 Id 之轉換器清單 =====
 public partial class AppJsonCtx {
 	public static partial IList<JsonConverter> MkJsonConverters() {
 		return [
-			new global::TswgCsTpl.Infra.Json.JsonConvtr<global::TswgCsTpl.Domains.User.Models.Po.IdPassword>(),
-			new global::TswgCsTpl.Infra.Json.JsonConvtr<global::TswgCsTpl.Domains.User.Models.Po.IdSession>(),
-			new global::TswgCsTpl.Infra.Json.JsonConvtr<global::TswgCsTpl.Domains.User.Models.Po.IdUser>(),
+			new global::TswgCsTpl.Infra.Json.JsonConvtrIdU128<global::TswgCsTpl.Domains.User.Po.IdPassword>(),
+			new global::TswgCsTpl.Infra.Json.JsonConvtrIdU128<global::TswgCsTpl.Domains.User.Po.IdSession>(),
+			new global::TswgCsTpl.Infra.Json.JsonConvtrIdU128<global::TswgCsTpl.Domains.User.Po.IdUser>(),
 		];
 	}
 }

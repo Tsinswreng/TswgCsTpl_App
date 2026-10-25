@@ -8,7 +8,7 @@ using Avalonia.Browser;
 using Microsoft.Extensions.DependencyInjection;
 
 using TswgCsTpl.Infra;
-using TswgCsTpl.Log;
+using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Ui;
 
 internal sealed partial class Program{

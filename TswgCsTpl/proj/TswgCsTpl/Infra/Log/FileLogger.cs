@@ -1,5 +1,6 @@
 namespace TswgCsTpl.Infra.Log;
 
+using System.Text;
 using Microsoft.Extensions.Logging;
 using TswgCsTpl.Infra;
 

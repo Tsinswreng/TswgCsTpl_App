@@ -3,88 +3,63 @@ namespace TswgCsTpl.Infra.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Tsinswreng.CsCore;
+using Tsinswreng.CsEntity;
+using Tsinswreng.CsU128Id;
 
 [Doc($$"""
-強類型值類型的通用轉換器：把實作了 {{nameof(IRawValueSerializable)}} 的結構序列化成裸值。
+把強類型 Id 寫成裸 Low64Base 字串的轉換器——本應用的線上式約定就這一處。
 
-*為何要有它*：強類型 Id 本質只包一個標量，若照預設序列化會變成 `{"Value":123}`；
-而對外協議約定的是裸的 Low64Base 字串。{{nameof(IRawValueSerializable)}} 那兩個方法
-就是「自身 ⇄ 裸值」的鉤子，本類只負責把它接到 STJ。
+*為何不在 Id 上實作鉤子*：那會讓領域值型別知道序列化層存在。改成轉換器之後，Id 只是普通的
+強類型值，誰把它寫上網線、誰負責決定格式。
 
-*為何不是 `JsonConverterFactory`*：泛型轉換器由源碼生成器按具體型別逐一 `new` 出來
-（`new JsonConvtr<IdUser>()`）再掛進 options，執行期不需要反射 `MakeGenericType`，故 AOT 安全。
+*為何一個泛型類就能蓋住全部 Id*：本應用每個 Id 都經
+`IAppIdU128 : {{nameof(Tsinswreng.CsEntity.IIdU128)}}`，所以 `T : struct, IIdU128` 一個轉換器
+就覆蓋全部；格式則沿用 CsEntity 的既有約定——`ToString()` 給 Low64Base、
+{{nameof(U128Id.Low64BaseToUInt128)}} 還原。
 
-*為何放在應用這一側*：轉換器認的是「本應用有哪些值類型要扁平成裸值」，
-屬應用約定；庫只提供 `{{nameof(IRawValueSerializable)}}` 這條抽象。
+*誰註冊它*：`proj/TswgCsTpl.Scripts` 的 `GenAppJsonCtx` 掃
+{{nameof(Tsinswreng.CsEntity.IIdU128)}} 的實作者，逐個產 `new JsonConvtrIdU128<IdXxx>()`
+掛進 {{nameof(AppJsonCtx)}} 的轉換器清單。故新增 Id 時不必手動登記。
 
 #Eg[
 	```cs
-	partial struct IdUser : IRawValueSerializable {
-		object? I_ToSerialized.ToSerialized(object? Obj) {
-			return Obj is IdUser Id ? Id.ToString() : Obj;
-		}
-		object? I_ToDeSerialized.ToDeSerialized(object? Obj) {
-			return Obj is str S ? new IdUser(/* Low64Base 還原 */) : Obj;
-		}
-	}
-	// 掛進 options 之後：序列化 new IdUser() 得到 "\"……\""（一個 JSON 字串），不是 {"Value":…}
+	AppJson.Inst.Serialize(new ResUser{ Id = new IdUser() });
+	// 得到 {"Id":"01J…"} —— 裸字串，不是包一層 Value 物件
 	```
 ]
 """)]
-public class JsonConvtr<T> : JsonConverter<T>
-	where T : struct, IRawValueSerializable
+public sealed class JsonConvtrIdU128<T> : JsonConverter<T>
+	where T : struct, IIdU128
 {
 	[Doc($$"""
-	把 JSON 裸值讀回 {{nameof(T)}}。
+	從 JSON 讀回 Id。
 
-	*為何先 `ParseValue` 再分派*：裸值可能是字串（Low64Base）也可能是數字（時間戳之類），
-	本類不知道 `{{nameof(T)}}` 的約定，只知道它要一個 `object?`，故把 JSON 的形狀照實轉成 CLR 標量再交給 `{{nameof(I_ToDeSerialized.ToDeSerialized)}}`。
+	*只認字串*：線上式就是 Low64Base 字串，`null` 給 `default`；其餘形狀交給
+	{nameof(U128Id.Low64BaseToUInt128)} 去拋，不在這裡擅自降級。
+
+	#Prm[{{nameof(Reader)}}][讀取器。]
+	#Rtn[還原後的 Id。]
+	#Throw[{{nameof(FormatException)}}][字串不是合法 Low64Base 時由 CsU128Id 拋出。]
 	""")]
-	public sealed override T Read(
-		ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options
-	) {
-		using var Doc = JsonDocument.ParseValue(ref reader);
-		var Ele = Doc.RootElement;
-		// 1: 只認字串與數字兩種裸值；其餘（null/物件/陣列）交給 ToDeSerialized 自己決定怎麼處理。
-		object? Raw = Ele.ValueKind switch {
-			JsonValueKind.String => Ele.GetString(),
-			JsonValueKind.Number when Ele.TryGetInt64(out var L) => L,
-			JsonValueKind.Number => Ele.GetDouble(),
-			_ => null,
-		};
-		// 2: 值類型沒有「未初始化實例」以外的方式叫介面預設實作，故先取 default 再呼叫。
-		var Inst = default(T);
-		return (T)Inst.ToDeSerialized(Raw)!;
+	public sealed override T Read(ref Utf8JsonReader Reader, Type TypeToConvert, JsonSerializerOptions Options){
+		var S = Reader.GetString();
+		if(S is null){
+			return default;
+		}
+		// 先取零值再寫 Value：struct 沒有「帶值構造」的通道，default(T) 正好是零值。
+		var Ans = default(T);
+		Ans.Value = U128Id.Low64BaseToUInt128(S);
+		return Ans;
 	}
 
 	[Doc($$"""
-	把 {{nameof(T)}} 寫成裸值。
+	把 Id 寫成 Low64Base 字串。
 
-	*為何用 {{nameof(RawValueCtx)}} 而不是調用方的 options*：`ToSerialized` 交回的 `object?` 是 `str`／`i64`／`f64` 之一，
-	這幾種型別的 metadata 已在 {{nameof(RawValueCtx)}} 裡靜態備好，直接拿來寫就不必做型別判斷，
-	也不會因為調用方 options 沒登記這幾個型別而在 AOT 下失敗。
+	#Prm[{{nameof(Writer)}}][寫入器。]
+	#Prm[{{nameof(Value)}}][要寫出的 Id。]
 	""")]
-	public sealed override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) {
-		var Raw = value.ToSerialized(value);
-		JsonSerializer.Serialize(writer, Raw, RawValueCtx.Default.Object);
+	public sealed override void Write(Utf8JsonWriter Writer, T Value, JsonSerializerOptions Options){
+		// 與 Id 自己的 ToString() 同一個口徑，避免顯示形態與線上式分岔。
+		Writer.WriteStringValue(U128Id.ToLow64Base(Value.Value));
 	}
-}
-
-[Doc($$"""
-{{nameof(JsonConvtr<>)}} 寫裸值時用的最小上下文。
-
-*為何要獨立一個 context*：這裡只會序列化 `str`／`i64`／`f64`／`obj` 四種型別，
-另立一份可避免污染業務的 context（也避免在 AOT 下要求業務 context 額外登記這幾個型別）。
-*為何 `obj` 也要登記*：`{{nameof(IRawValueSerializable)}}` 的方法簽名是 `object?`，
-呼叫點拿到的靜態型別就是 `object`，序列化時必須有它的 metadata。
-""")]
-[JsonSourceGenerationOptions(
-	WriteIndented = false,
-	PropertyNamingPolicy = JsonKnownNamingPolicy.Unspecified
-)]
-[JsonSerializable(typeof(str))]
-[JsonSerializable(typeof(i64))]
-[JsonSerializable(typeof(f64))]
-[JsonSerializable(typeof(obj))]
-internal partial class RawValueCtx : JsonSerializerContext{
 }

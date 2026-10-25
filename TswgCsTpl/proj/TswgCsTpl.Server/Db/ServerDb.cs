@@ -9,7 +9,7 @@ using TswgCsTpl.Infra;
 using TswgCsTpl.Infra.Entity;
 using TswgCsTpl.Server.Infra.Cfg;
 using TswgCsTpl.Infra.Entity;
-using TswgCsTpl.Domains.User.Models.Po;
+using TswgCsTpl.Domains.User.Po;
 
 [Doc($$"""
 PostgreSQL 數據源與表管理器的持有者。

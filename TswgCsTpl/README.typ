@@ -248,9 +248,11 @@ App.DiOrMk
 	]
 
 	#H[強類型 Id 為甚麼不會變成 {"Value": …}][
-		`proj/UInt128Template.typedid` 讓每個 Id 實作 `IRawValueSerializable`，
-		由 `Tsinswreng.CsJson` 的 `JsonConvtr<T>` 把它寫成裸 Low64Base 字串，反序列化再還原。
-		轉換器清單同樣由生成器列出（掃 `IRawValueSerializable` 的實作者），不手寫。
+		Id 本身不實作任何序列化接口——線上式是序列化層的一條規則。
+		`proj/TswgCsTpl/Infra/Json/JsonConvtr.cs` 的 `JsonConvtrIdU128<T>`（約束 `IIdU128`）
+		按 `ToString()` / `U128Id.Low64BaseToUInt128` 把它寫成裸 Low64Base 字串，反序列化再還原；
+		一個泛型轉換器覆蓋全部 Id，新增 Id 不必寫任何序列化代碼。
+		轉換器清單由生成器列出（掃 `Tsinswreng.CsEntity.IIdU128` 的實作者），不手寫。
 	]
 
 	#H[兩個踩過的坑][

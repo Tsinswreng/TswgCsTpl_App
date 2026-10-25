@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Tsinswreng.CsCore;
 using TswgCsTpl.Infra.Json;
-using TswgCsTpl.Log;
+using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Server.Db.Migrations;
 using TswgCsTpl.Server.Http;
 using TswgCsTpl.Server.Infra.Cfg;
@@ -25,7 +25,7 @@ using TswgCsTpl.Server.Infra.Cfg;
 """)]
 public static class Program {
 	[Doc("進程入口。")]
-	public static async Task<nil> Main(str[] Args) {
+	public static async Task Main(str[] Args) {
 		// 1: 日誌。宿主有終端，故用主控台。
 		AppLog.Inst.InnerLogger = MkrLogger.Console(nameof(TswgCsTpl.Server));
 
@@ -58,7 +58,7 @@ public static class Program {
 		if (Args.Contains("--migrate", StringComparer.OrdinalIgnoreCase)) {
 			await App.Services.GetRequiredService<FullInit>().Up(default);
 			AppLog.Info("遷移完成。");
-			return NIL;
+			return;
 		}
 
 		// 6: 認證 → 路由。認證只識別身份，不攔匿名請求。
@@ -67,7 +67,7 @@ public static class Program {
 
 		AppLog.Info($"服務啟動：http://0.0.0.0:{ServerCfg.Inst.GetI32(KeysServerCfg.Http.Port, 5080)}");
 		await App.RunAsync();
-		return NIL;
+		return;
 	}
 }
 

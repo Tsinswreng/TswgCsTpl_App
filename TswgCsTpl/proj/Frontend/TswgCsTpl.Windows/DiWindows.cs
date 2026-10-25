@@ -3,7 +3,7 @@ namespace TswgCsTpl.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCore;
 using TswgCsTpl.Infra;
-using TswgCsTpl.Log;
+using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Ui;
 
 [Doc($$"""

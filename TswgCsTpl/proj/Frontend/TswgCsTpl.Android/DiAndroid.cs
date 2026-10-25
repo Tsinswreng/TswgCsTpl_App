@@ -2,8 +2,8 @@ namespace TswgCsTpl.Android;
 
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCore;
-using TswgCsTpl.Common;
-using TswgCsTpl.Log;
+using TswgCsTpl.Infra;
+using TswgCsTpl.Infra.Log;
 
 [Doc($$"""
 Android 入口層的依賴注入裝配（程序集 `TswgCsTpl.Android` → {nameof(DiAndroid)}）。

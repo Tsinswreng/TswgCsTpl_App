@@ -9,7 +9,7 @@ using TswgCsTpl.Server.Db.Migrations;
 using TswgCsTpl.Server.Domains.User.Dao;
 using TswgCsTpl.Server.Infra;
 using TswgCsTpl.Server.Infra.Cfg;
-using TswgCsTpl.Domains.User.Models.Po;
+using TswgCsTpl.Domains.User.Po;
 using TswgCsTpl.Domains.User.Dto;
 using TswgCsTpl.Domains.User.Dto;
 using TswgCsTpl.Domains.User.Svc;

@@ -7,7 +7,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Microsoft.Extensions.DependencyInjection;
 
 using TswgCsTpl.Infra;
-using TswgCsTpl.Log;
+using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Ui;
 
 public static partial class Program{

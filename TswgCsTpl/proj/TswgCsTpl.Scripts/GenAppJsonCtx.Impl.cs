@@ -20,8 +20,8 @@ internal static partial class GenAppJsonCtx {
 	/// 標記接口：實現／繼承它者，登記 `[JsonSerializable]`。
 	const str MarkerAppSerializable = "TswgCsTpl.Infra.Json.IAppSerializable";
 
-	/// 標記接口：實現它者，登記一個 `JsonConvtr<T>`（強類型值扁平化成裸值）。
-	const str MarkerRawValueSerializable = "Tsinswreng.CsCore.IRawValueSerializable";
+	/// 標記接口：實現它者，登記一個 `JsonConvtrIdU128<T>`（強類型 Id 寫成裸 Low64Base 字串）。
+	const str MarkerIIdU128 = "Tsinswreng.CsEntity.IIdU128";
 
 	/// 生成檔的命名空間；必須與 `AppJsonCtx.cs` 一致，否則 partial 接不起來。
 	const str Ns = "TswgCsTpl.Infra.Json";
@@ -54,17 +54,17 @@ internal static partial class GenAppJsonCtx {
 		var Compilation = await Project.GetCompilationAsync(Ct)
 			?? throw new InvalidOperationException("GetCompilationAsync 返回 null：專案載入失敗。");
 
-		// step 2: 收集兩個標記接口的實現者。轉換器只能用於 struct（JsonConvtr<T> 的泛型約束）。
+		// step 2: 收集兩個標記接口的實現者。轉換器只能用於 struct（JsonConvtrIdU128<T> 的泛型約束）。
 		var AppTypes = FindImplementers(Compilation, MarkerAppSerializable).ToArray();
-		var RawTypes = FindImplementers(Compilation, MarkerRawValueSerializable)
+		var IdTypes = FindImplementers(Compilation, MarkerIIdU128)
 			.Where(T => T.IsValueType && !T.IsAbstract)
 			.ToArray();
 
 		// step 3: 組裝單檔並覆寫。統一換行為 LF，避免生成檔混用 CRLF／LF 造成整檔 diff。
-		var Code = BuildCode(AppTypes, RawTypes).Replace("\r\n", "\n");
+		var Code = BuildCode(AppTypes, IdTypes).Replace("\r\n", "\n");
 		var OutPath = Ctx.RootDir/OutRelPath;
 		Write(OutPath, Code);
-		Echo($"GenAppJsonCtx: {AppTypes.Length} app types, {RawTypes.Length} raw types -> {OutPath}");
+		Echo($"GenAppJsonCtx: {AppTypes.Length} app types, {IdTypes.Length} id types -> {OutPath}");
 	}
 
 	[Doc($$"""
@@ -131,11 +131,11 @@ internal static partial class GenAppJsonCtx {
 	*為何三個 partial 宣告、而不是一個*：`[JsonSerializable]` 必須全部集中同一個宣告
 	（STJ 源生成器不支援分散）；`[JsonSourceGenerationOptions]` 與方法實現分開放比較清楚。
 	""")]
-	static str BuildCode(IReadOnlyList<INamedTypeSymbol> AppTypes, IReadOnlyList<INamedTypeSymbol> RawTypes) {
+	static str BuildCode(IReadOnlyList<INamedTypeSymbol> AppTypes, IReadOnlyList<INamedTypeSymbol> IdTypes) {
 		var JsonLines = string.Join('\n', AppTypes.Select(T => JsonSerializablePair(FullName(T))));
 		var ExtraLines = string.Join('\n', ExtraJsonTypes.Select(T => $"[JsonSerializable(typeof({T}))]"));
-		var ConverterLines = string.Join('\n', RawTypes.Select(
-			T => $"\t\t\tnew global::TswgCsTpl.Infra.Json.JsonConvtr<{FullName(T)}>(),"
+		var ConverterLines = string.Join('\n', IdTypes.Select(
+			T => $"\t\t\tnew global::TswgCsTpl.Infra.Json.JsonConvtrIdU128<{FullName(T)}>(),"
 		));
 
 		return $$"""
@@ -161,7 +161,7 @@ internal static partial class GenAppJsonCtx {
 		)]
 		public partial class AppJsonCtx { }
 
-		// ===== AppJsonCtx：強類型值之轉換器清單 =====
+		// ===== AppJsonCtx：強類型 Id 之轉換器清單 =====
 		public partial class AppJsonCtx {
 			public static partial IList<JsonConverter> MkJsonConverters() {
 				return [

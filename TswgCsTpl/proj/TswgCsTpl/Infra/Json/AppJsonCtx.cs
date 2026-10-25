@@ -74,10 +74,10 @@ public partial class AppJsonCtx : JsonSerializerContext {
 
 	*為何是 partial 方法而不是 static 字段*：清單由生成檔寫入，而生成檔與本檔是不同檔案；
 	同一型別的靜態字段初始化順序跨檔案沒有保證，用方法就能保證「被呼叫時清單已經組好」。
-	*為何由生成器產生*：只有它知道專案裡有哪些型別實作了 {nameof(Tsinswreng.CsCore.IRawValueSerializable)}
+	*為何由生成器產生*：只有它知道專案裡有哪些型別實作了 {nameof(Tsinswreng.CsEntity.IIdU128)}
 	（強類型 Id 就是這樣被逐一收進來的），手寫清單同樣會漏。
 
-	#Rtn[每個實作 {nameof(Tsinswreng.CsCore.IRawValueSerializable)} 的型別各一個轉換器。]
+	#Rtn[每個實作 {nameof(Tsinswreng.CsEntity.IIdU128)} 的型別各一個 {nameof(JsonConvtrIdU128<>)}。]
 	""")]
 	public static partial IList<JsonConverter> MkJsonConverters();
 }

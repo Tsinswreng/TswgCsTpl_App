@@ -1,6 +1,4 @@
 #if false //僅用于結合LSP編輯, 編輯完成後應複製到無.cs後綴的版本 並去掉 if false 與 endif
-//不能寫using語句 否則源生成 謬 //不能用 record struct 只能写 struct
-//叵續ˣ定義無參構造器、蓋源生成器生成旹默認已給構造器。
 // StronglyTypedId 的模板檔：源生成器把 PLACEHOLDERID 換成 `[StronglyTypedId]` 標註的結構名。
 // 兩條硬約束（踩過就知道）：
 // - 本檔不能寫 using 語句，否則源生成產物會編譯失敗；故一律用全限定名。
@@ -9,24 +7,25 @@
 // 這個模板的選擇：以 UInt128 為底（用 ULID 填充、天然有序）、對外字符串走 Low64Base
 //（22 字元、URL 安全），數據庫裡以 bytea(16 位元組) 存儲（見 IIdU128.MkTypeMapFn）。
 //
-// 對外 JSON 形態：實作 IRawValueSerializable，由 Tsinswreng.CsJson 的 JsonConvtr<T> 接手，
-// 序列化成裸的 Low64Base 字串（不是 {"Value":…}），反序列化再從字串還原。
-// 源碼生成器（proj/TswgCsTpl.Scripts 的 GenAppJsonCtx）會為每個此類 Id 產一個
-// new JsonConvtr<IdXxx>() 並掛進 AppJsonCtx 的轉換器清單。
+// 對外 JSON 形態：Id 自己不實作任何序列化接口。線上式是序列化層的一條規則——
+// `proj/TswgCsTpl/Infra/Json/JsonConvtr.cs` 的 `JsonConvtrIdU128<T>`（約束 `IIdU128`）
+// 按 `ToString()` / `U128Id.Low64BaseToUInt128` 寫讀裸 Low64Base 字串（不是 {"Value":…}）。
+// 源碼生成器（proj/TswgCsTpl.Scripts 的 GenAppJsonCtx）掃 `IIdU128` 的實作者，
+// 逐個產 `new JsonConvtrIdU128<IdXxx>()` 掛進 AppJsonCtx 的轉換器清單。
 
 partial struct PLACEHOLDERID
-	: global::TswgCsTpl.Common.Entity.IAppIdU128
+	: global::TswgCsTpl.Infra.Entity.IAppIdU128
 	, global::System.IEquatable<PLACEHOLDERID>
 {
 	/// 無參構造器即「新生成一個 Id」：用 ULID 填充 UInt128。
 	public PLACEHOLDERID():this(0){
-		Value = global::Tsinswreng.CsU128Id.ToolU128Id.NewUlid<
-			global::Tsinswreng.CsU128Id.U128Id
-		>().Value;
+		Value = global::Tsinswreng.CsU128Id.U128Id.ByteArrToUInt128(
+			global::System.Ulid.NewUlid().ToByteArray()
+		);
 	}
 
 	/// Id 本體。它不會以 `{ "Value": … }` 的形式出現在 JSON：
-	/// 整個 struct 由 JsonConvtr 寫成 Low64Base 字串（見檔頭說明）。
+	/// 整個 struct 由 JsonConvtrIdU128 寫成 Low64Base 字串（見檔頭說明）。
 	public global::System.UInt128 Value { get; set; }
 
 	public PLACEHOLDERID(global::System.UInt128 Value) => this.Value = Value;
@@ -35,7 +34,7 @@ partial struct PLACEHOLDERID
 	public static implicit operator PLACEHOLDERID(global::System.UInt128 Value) => new(Value);
 
 	public override string ToString(){
-		return global::Tsinswreng.CsU128Id.ToolU128Id.ToLow64Base(Value);
+		return global::Tsinswreng.CsU128Id.U128Id.ToLow64Base(Value);
 	}
 
 	public static bool operator ==(PLACEHOLDERID Left, PLACEHOLDERID Right){

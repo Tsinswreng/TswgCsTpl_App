@@ -21,6 +21,9 @@
 	<ItemGroup>
 		<PackageReference Include="Tsinswreng.CsLog" Version="0.0.1-alpha" />
 		<PackageReference Include="Tsinswreng.CsTempus" Version="0.0.1-alpha" />
+		<!-- 強類型 Id 的無參構造器要生成新 ULID（見 proj/UInt128Template.typedid）。
+			 它本是 CsU128Id 的傳遞依賴，但 .typedid 那個模板不能寫 using、只能用全限定名，故在此顯式宣告。 -->
+		<PackageReference Include="Ulid" Version="1.3.4" />
 	</ItemGroup>
 
 	<!-- ── 本地基礎庫 ──

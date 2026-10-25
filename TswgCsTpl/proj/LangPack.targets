@@ -12,12 +12,15 @@
 	<PropertyGroup>
 		<LangPackProject>$(MSBuildThisFileDirectory)TswgCsTpl.LangPack\TswgCsTpl.LangPack.csproj</LangPackProject>
 		<LangPackOutDir>$(MSBuildThisFileDirectory)_gen\Languages\</LangPackOutDir>
+		<!-- 傳給 LangPack 的目錄不帶結尾反斜線：Win32 命令行裡 `&quot;…\&quot;` 的結尾反斜線會把引號轉義掉，
+		     子程序收到的是含引號的路徑（實測 System.IO.IOException）。 -->
+		<LangPackArgDir>$(MSBuildThisFileDirectory)_gen\Languages</LangPackArgDir>
 		<!-- 想暫時跳過生成（例如離線調試）就傳 -p:SkipLangPack=true。 -->
 		<SkipLangPack Condition="'$(SkipLangPack)' == ''">false</SkipLangPack>
 	</PropertyGroup>
 
 	<Target Name="MkLangPack" BeforeTargets="BeforeBuild" Condition="'$(SkipLangPack)' != 'true'">
-		<Exec Command="dotnet run --project &quot;$(LangPackProject)&quot; -c $(Configuration) -- &quot;$(LangPackOutDir)&quot;" />
+		<Exec Command="dotnet run --project &quot;$(LangPackProject)&quot; -c $(Configuration) -- &quot;$(LangPackArgDir)&quot;" />
 	</Target>
 
 	<Target Name="CopyLangPack" AfterTargets="Build" Condition="'$(SkipLangPack)' != 'true'">

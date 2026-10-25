@@ -1,6 +1,6 @@
 namespace TswgCsTpl.Android;
 
-using TswgCsTpl.Common;
+using TswgCsTpl.Infra;
 
 [Doc($$"""
 Android 的應用儲存區根目錄：應用的外部私有目錄。
