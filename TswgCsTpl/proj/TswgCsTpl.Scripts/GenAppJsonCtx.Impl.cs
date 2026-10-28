@@ -20,7 +20,7 @@ internal static partial class GenAppJsonCtx {
 	/// 標記接口：實現／繼承它者，登記 `[JsonSerializable]`。
 	const str MarkerAppSerializable = "TswgCsTpl.Infra.Json.IAppSerializable";
 
-	/// 標記接口：實現它者，登記一個 `JsonConvtrIdU128<T>`（強類型 Id 寫成裸 Low64Base 字串）。
+	/// 標記接口：實現它者，登記一個 `JsonConvtrU128Id<T>`（強類型 Id 寫成裸 Low64Base 字串）。
 	const str MarkerIIdU128 = "Tsinswreng.CsEntity.IIdU128";
 
 	/// 生成檔的命名空間；必須與 `AppJsonCtx.cs` 一致，否則 partial 接不起來。
@@ -54,7 +54,7 @@ internal static partial class GenAppJsonCtx {
 		var Compilation = await Project.GetCompilationAsync(Ct)
 			?? throw new InvalidOperationException("GetCompilationAsync 返回 null：專案載入失敗。");
 
-		// step 2: 收集兩個標記接口的實現者。轉換器只能用於 struct（JsonConvtrIdU128<T> 的泛型約束）。
+		// step 2: 收集兩個標記接口的實現者。轉換器只能用於 struct（JsonConvtrU128Id<T> 的泛型約束）。
 		var AppTypes = FindImplementers(Compilation, MarkerAppSerializable).ToArray();
 		var IdTypes = FindImplementers(Compilation, MarkerIIdU128)
 			.Where(T => T.IsValueType && !T.IsAbstract)
@@ -135,7 +135,7 @@ internal static partial class GenAppJsonCtx {
 		var JsonLines = string.Join('\n', AppTypes.Select(T => JsonSerializablePair(FullName(T))));
 		var ExtraLines = string.Join('\n', ExtraJsonTypes.Select(T => $"[JsonSerializable(typeof({T}))]"));
 		var ConverterLines = string.Join('\n', IdTypes.Select(
-			T => $"\t\t\tnew global::TswgCsTpl.Infra.Json.JsonConvtrIdU128<{FullName(T)}>(),"
+			T => $"\t\t\tnew global::Tsinswreng.CsEntity.JsonConvtrU128Id<{FullName(T)}>(),"
 		));
 
 		return $$"""

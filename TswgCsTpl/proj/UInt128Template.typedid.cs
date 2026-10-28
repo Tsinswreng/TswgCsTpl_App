@@ -8,10 +8,10 @@
 //（22 字元、URL 安全），數據庫裡以 bytea(16 位元組) 存儲（見 IIdU128.MkTypeMapFn）。
 //
 // 對外 JSON 形態：Id 自己不實作任何序列化接口。線上式是序列化層的一條規則——
-// `proj/TswgCsTpl/Infra/Json/JsonConvtr.cs` 的 `JsonConvtrIdU128<T>`（約束 `IIdU128`）
+// `proj/../../../Tsinswreng.CsEntity/proj/Tsinswreng.CsEntity/JsonConvtrU128Id.cs` 的 `JsonConvtrU128Id<T>`（約束 `IIdU128`）
 // 按 `ToString()` / `U128Id.Low64BaseToUInt128` 寫讀裸 Low64Base 字串（不是 {"Value":…}）。
 // 源碼生成器（proj/TswgCsTpl.Scripts 的 GenAppJsonCtx）掃 `IIdU128` 的實作者，
-// 逐個產 `new JsonConvtrIdU128<IdXxx>()` 掛進 AppJsonCtx 的轉換器清單。
+// 逐個產 `new JsonConvtrU128Id<IdXxx>()` 掛進 AppJsonCtx 的轉換器清單。
 
 partial struct PLACEHOLDERID
 	: global::TswgCsTpl.Infra.Entity.IAppIdU128
@@ -25,7 +25,7 @@ partial struct PLACEHOLDERID
 	}
 
 	/// Id 本體。它不會以 `{ "Value": … }` 的形式出現在 JSON：
-	/// 整個 struct 由 JsonConvtrIdU128 寫成 Low64Base 字串（見檔頭說明）。
+	/// 整個 struct 由 JsonConvtrU128Id 寫成 Low64Base 字串（見檔頭說明）。
 	public global::System.UInt128 Value { get; set; }
 
 	public PLACEHOLDERID(global::System.UInt128 Value) => this.Value = Value;

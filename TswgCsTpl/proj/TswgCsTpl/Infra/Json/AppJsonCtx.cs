@@ -4,6 +4,8 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Tsinswreng.CsCore;
+using Tsinswreng.CsEntity;
+using Tsinswreng.CsTempus;
 
 [Doc($$"""
 本應用的 JSON 源生成上下文（`System.Text.Json` 源生成）。
@@ -58,6 +60,9 @@ public partial class AppJsonCtx : JsonSerializerContext {
 		};
 		// 強類型值（Id 之類）的轉換器由生成器列出，這裡只負責掛上。
 		Opt.Converters.AddRange(MkJsonConverters());
+		// UnixMs 是 i64 的包裝（`I_Value<i64>`）：線上式就是裸數字，不包一層 `{"Value":…}`。
+		// 它不在生成器的掃描範圍（那是本專案的標記接口），故在此顯式登記。
+		Opt.Converters.Add(new JsonConvtrBare<UnixMs, i64>());
 		// 守衛：resolver 為 null 時，非 AOT 環境會「看起來正常」（退回反射），
 		// AOT 環境則在第一次序列化才炸。寧可在建構期就炸，也不要留到發佈後。
 		if (Opt.TypeInfoResolver is null) {
@@ -77,7 +82,7 @@ public partial class AppJsonCtx : JsonSerializerContext {
 	*為何由生成器產生*：只有它知道專案裡有哪些型別實作了 {nameof(Tsinswreng.CsEntity.IIdU128)}
 	（強類型 Id 就是這樣被逐一收進來的），手寫清單同樣會漏。
 
-	#Rtn[每個實作 {nameof(Tsinswreng.CsEntity.IIdU128)} 的型別各一個 {nameof(JsonConvtrIdU128<>)}。]
+	#Rtn[每個實作 {nameof(Tsinswreng.CsEntity.IIdU128)} 的型別各一個 {nameof(Tsinswreng.CsEntity.JsonConvtrU128Id<>)}。]
 	""")]
 	public static partial IList<JsonConverter> MkJsonConverters();
 }

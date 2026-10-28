@@ -58,9 +58,9 @@ public partial class AppJsonCtx { }
 public partial class AppJsonCtx {
 	public static partial IList<JsonConverter> MkJsonConverters() {
 		return [
-			new global::TswgCsTpl.Infra.Json.JsonConvtrIdU128<global::TswgCsTpl.Domains.User.Po.IdPassword>(),
-			new global::TswgCsTpl.Infra.Json.JsonConvtrIdU128<global::TswgCsTpl.Domains.User.Po.IdSession>(),
-			new global::TswgCsTpl.Infra.Json.JsonConvtrIdU128<global::TswgCsTpl.Domains.User.Po.IdUser>(),
+			new global::Tsinswreng.CsEntity.JsonConvtrU128Id<global::TswgCsTpl.Domains.User.Po.IdPassword>(),
+			new global::Tsinswreng.CsEntity.JsonConvtrU128Id<global::TswgCsTpl.Domains.User.Po.IdSession>(),
+			new global::Tsinswreng.CsEntity.JsonConvtrU128Id<global::TswgCsTpl.Domains.User.Po.IdUser>(),
 		];
 	}
 }
