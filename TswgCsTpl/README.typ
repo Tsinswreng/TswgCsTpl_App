@@ -301,14 +301,19 @@ App.DiOrMk
 	]
 
 	#H[配置與遷移][
-		+ 配置鍵用 CsKeyNode 聲明（`KeysServerCfg`），值來自 `appsettings.json` 或環境變量（`Pg__Host` 這種）
+		+ 配置用 `Tsinswreng.CsCfg`：鍵用 CsKeyNode 聲明（`KeysAppCfg`／`KeysServerCfg`），
+		值按路徑從源裡取，`Get(鍵)` 取不到時回鍵上宣告的默認值
+		+ *服務端單源*：`ServerCfg.jsonc` 落在執行檔目錄，由運維改檔案；
+		不使用 ASP.NET 的 `IConfiguration`，環境變量不會自動覆蓋
+		+ *客戶端雙源*：`App.jsonc`（開發者手寫、只讀）疊在 `App.Rw.jsonc`（GUI 保存、唯一可寫）之上，
+		前優先；`TryGet` 會吐出命中的源，設定頁可據此顯示「此項由配置文件接管」
+		+ 讀寫都不長期佔住檔案：每次開、用完關，存檔先寫 `*.tmp` 再搬移，中途失敗不會留半份配置
 		+ 首次部署：`dotnet run --project proj/TswgCsTpl.Server -- --migrate`
-		+ 不引入 CsCfg：鍵仍走 KeyNode，取值直接讀 `IConfiguration`
 	]
 
 	#H[與 Ngan.Dict 的差異（刻意）][
-		+ 不引入 CsCfg；譯文直接寫在 C\# 裡（不生成 JSON、運行時不讀檔、也不內嵌語言資源），
-		鍵與譯文一起編譯檢查，改鍵名就編譯錯
+		+ 譯文直接寫在 C\# 裡（不生成 JSON、運行時不讀檔、也不內嵌語言資源），
+		鍵與譯文一起編譯檢查，改鍵名就編譯錯；配置則用 CsCfg
 		+ 認證用「不透明令牌＋會話表」，而不是 JWT＋Redis；不需要額外服務，換來的是每次請求一次索引查詢
 		+ 密碼用 PBKDF2-HMAC-SHA256（BCL 內建），而不是 Argon2id；算法與迭代次數存在密碼行裡，可逐條升級
 		+ 服務接口不吃 `IUserCtx` 參數：身份由傳輸層（令牌）與 `ICurrentUser` 提供

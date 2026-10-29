@@ -3,6 +3,7 @@ namespace TswgCsTpl.Server.Domains.User.Svc;
 using System.Security.Cryptography;
 using System.Text;
 using Tsinswreng.CsCore;
+using Tsinswreng.CsCfg;
 using Tsinswreng.CsErr;
 using Tsinswreng.CsSql;
 using TswgCsTpl.Server.Db.Migrations;
@@ -37,7 +38,7 @@ public class SvcPasswordHasher : ISvcPasswordHasher {
 	public const i32 HashBytes = 32;
 
 	[Doc("新記錄使用的迭代次數；每次哈希時讀配置，改配置即對新註冊生效。")]
-	i32 Iterations => ServerCfg.Inst.GetI32(KeysServerCfg.Auth.PasswordIterations, 210_000);
+	i32 Iterations => ServerCfg.Inst.Get(KeysServerCfg.Auth.PasswordIterations);
 
 	public PoPassword Hash(str Password) {
 		// 1: 每條記錄一個隨機鹽，防彩虹表與「同密碼同哈希」。
@@ -154,7 +155,7 @@ public class SvcSession : ISvcSession {
 	public async Task<ResLogin> Issue(IDbFnCtx Ctx, PoUser User, CT Ct) {
 		// 1: 令牌原文只在響應裡出現，庫裡只落摘要。
 		var Token = SvcToken.MkToken();
-		var Days = ServerCfg.Inst.GetI32(KeysServerCfg.Auth.TokenExpireDays, 14);
+		var Days = ServerCfg.Inst.Get(KeysServerCfg.Auth.TokenExpireDays);
 		var ExpireAt = DateTimeOffset.UtcNow.AddDays(Days).ToUnixTimeMilliseconds();
 		var Row = new PoSession {
 			Id = new(),

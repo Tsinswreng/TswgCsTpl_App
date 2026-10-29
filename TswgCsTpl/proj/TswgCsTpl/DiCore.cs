@@ -47,6 +47,9 @@ public static class DiCore {
 		// 4: 文案覆蓋率自檢不再放這裏。
 		//    語言包是構建期生成的（proj/TswgCsTpl.LangPack），漏翻／翻成空白會讓構建失敗；
 		//    執行時只載入當前語言，故此刻根本看不到其他語言，跑 Verify 只會誤判。
+		//
+		// 配置門面不在這裏註冊：客戶端與服務端各有自己的實例，
+		// 由 DiUi／DiServer 各自呼叫 DiCfg.SetupCfg 決定，見該檔的說明。
 		return z;
 	}
 }

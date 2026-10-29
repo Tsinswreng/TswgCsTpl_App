@@ -1,4 +1,6 @@
 {
+	// 服務端唯一的配置來源。改完要重啟服務；本服務端不使用 ASP.NET 的 IConfiguration，
+	// 所以環境變量不會自動覆蓋這裡的值。
 	"Pg": {
 		"Host": "localhost",
 		"Port": 5432,

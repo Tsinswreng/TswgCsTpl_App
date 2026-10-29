@@ -2,7 +2,9 @@ namespace TswgCsTpl.Infra.I18n;
 
 using Tsinswreng.CsCore;
 using Tsinswreng.CsI18n;
+using Tsinswreng.CsCfg;
 using TswgCsTpl.Infra;
+using TswgCsTpl.Infra.Cfg;
 
 [Doc($$"""
 本應用的 i18n 門面——**只剩應用自己的決定**：有哪幾種語言、默認哪一種、語言包放哪。
@@ -15,8 +17,19 @@ using TswgCsTpl.Infra;
 它與語言包專案的清單必須一致；構建期工具會比對，不一致就讓構建失敗。
 """)]
 public static class AppI18n {
-	[Doc("默認語言；啟動時顯示的語言。真實項目宜由配置或系統語言決定。")]
-	public const str DfltLang = "zh-CN";
+	[Doc("""
+	默認語言；啟動時顯示的語言。
+
+	*為何是屬性而不是常量*：值來自客戶端配置的 `Lang` 鍵，執行期才定得下來。
+	配置裡沒這個鍵、或寫成空串，都退回鍵上宣告的默認值。
+	""")]
+	public static str DfltLang {
+		get {
+			var Lang = AppCfg.Inst.Get(KeysAppCfg.Lang);
+			// 空串等於沒設: 直接餵給 I18nSet 會讓它在取 Cur 時拋「未設默認語言」
+			return str.IsNullOrWhiteSpace(Lang) ? KeysAppCfg.Lang.Data : Lang;
+		}
+	}
 
 	[Doc("可切換的語言代碼；必須與構建期語言包專案的清單一致。")]
 	public static IList<str> Langes { get; } = ["zh-CN", "en"];

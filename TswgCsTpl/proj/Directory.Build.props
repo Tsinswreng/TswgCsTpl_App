@@ -52,6 +52,10 @@
 		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsRefl/proj/Tsinswreng.CsRefl/Tsinswreng.CsRefl.csproj" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsSql/proj/Tsinswreng.CsSql/Tsinswreng.CsSql.csproj" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsEntity/proj/Tsinswreng.CsEntity/Tsinswreng.CsEntity.csproj" />
+		<!-- 配置骨架（鍵、多源疊加、按路徑取值）與 JSON 格式包。
+			 核心不含任何格式知識，JSON 那包只提供編解碼器，兩者必須成對引用。 -->
+		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsCfg/proj/Tsinswreng.CsCfg/Tsinswreng.CsCfg.csproj" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsCfg/proj/Tsinswreng.CsCfg.Json/Tsinswreng.CsCfg.Json.csproj" />
 	</ItemGroup>
 
 	<!-- ── 強類型 Id ──

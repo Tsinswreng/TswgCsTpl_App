@@ -1,24 +1,29 @@
 namespace TswgCsTpl.Server.Infra.Cfg;
 
-using Microsoft.Extensions.Configuration;
 using Tsinswreng.CsCore;
 using Tsinswreng.CsKeyNode;
 
 [Doc($$"""
 服務端配置鍵族（CsKeyNode）。
 
-*鍵與值分離*：鍵在這裡聲明（有型別、有默認值、可跳轉），值來自 `appsettings.json` 或環境變量。
-路徑分隔符用 `:`，因為 ASP.NET 的 `IConfiguration` 就用 `:` 分層——
-於是 `Pg:Host` 這種鍵在 `appsettings.json` 裡就是嵌套物件，在環境變量裡就是 `Pg__Host`，兩邊都通。
+*鍵與值分離*：鍵在這裡聲明（有靜態型別、有默認值、可跳轉），值從
+{nameof(ServerCfg)} 的源裡按路徑取。業務側一律用 `ServerCfg.Inst.Get(KeysServerCfg.Xxx)`，
+不得出現字符串鍵名。
 
-*為何不用 CsCfg*：這一階段不引入 CsCfg，配置值直接由 `IConfiguration` 提供；
-但鍵的形狀與 CsCfg 的鍵一致（都是 KeyNode 路徑），日後換成 CsCfg 時鍵聲明不用改。
+*路徑是分段而非字符串*：`TryGet` 收的是 `IReadOnlyList<str>`，所以鍵裡的
+{nameof(MkrKeyNode)} 分隔符只用於顯示與日誌，不參與取值。
+
+*與 ASP.NET 配置的關係*：沒有關係。本服務端不使用 `Microsoft.Extensions.Configuration`，
+`ServerCfg.jsonc` 就是唯一的配置來源。環境變量若要參與，得另外給一個源，不做隱式覆蓋。
+
+*默認值的去處*：靜態型別鍵上的第三個參數就是默認值。配置裡沒有這個鍵時，
+`ICfgReaderExtn.Get<T>` 直接回它，呼叫方不必再寫一次。
 """)]
 public class KeysServerCfg : KeysDeclBase<KeysServerCfg>, IStaticKeysDecl {
-	[Doc("本族共用的節點製造器；`:` 與 ASP.NET 配置的分層符一致。")]
-	public static MkrKeyNode _MkrKeyNode { get; } = new() { PathSep = ":" };
+	[Doc("本族共用的節點製造器；分隔符只影響顯示，不參與取值。")]
+	public static MkrKeyNode _MkrKeyNode { get; } = new() { PathSep = "/" };
 
-	[Doc("PostgreSQL 連線配置。刻意拆成五項而不是一條連接串：環境變量更好覆寫，也不必轉義分號。")]
+	[Doc("PostgreSQL 連線配置。刻意拆成五項而不是一條連接串：改一項只需覆寫一項，也不必轉義分號。")]
 	public static class Pg {
 		[Doc("本組根節點。")]
 		public static KeyNode<obj?> _R = KeysServerCfg.Mk(null, [nameof(Pg)]);
@@ -35,7 +40,7 @@ public class KeysServerCfg : KeysDeclBase<KeysServerCfg>, IStaticKeysDecl {
 		[Doc("資料庫用戶。")]
 		public static KeyNode<str> UserId = KeysServerCfg.Mk(_R, [nameof(UserId)], "postgres");
 
-		[Doc("資料庫密碼。生產環境應由環境變量或密鑰管理注入，不要寫進 appsettings.json。")]
+		[Doc("資料庫密碼。生產環境應由部署腳本改這份檔案或換一個源，不要進版本庫。")]
 		public static KeyNode<str> Password = KeysServerCfg.Mk(_R, [nameof(Password)], "");
 	}
 
@@ -60,56 +65,3 @@ public class KeysServerCfg : KeysDeclBase<KeysServerCfg>, IStaticKeysDecl {
 		public static KeyNode<i32> PasswordIterations = KeysServerCfg.Mk(_R, [nameof(PasswordIterations)], 210_000);
 	}
 }
-
-[Doc($$"""
-配置讀取門面：把 {nameof(IConfiguration)} 與 CsKeyNode 的鍵接起來。
-
-*為何要這層*：`IConfiguration["Pg:Host"]` 這種字符串鍵散落在各處就等於硬編碼；
-統一經這裡，鍵的唯一出處是 {nameof(KeysServerCfg)}，且取值失敗有明確默認。
-""")]
-public class ServerCfg {
-	[Doc("全局唯一實例。由 `Program` 在建容器時設定；設定前取用會拋例外。")]
-	public static ServerCfg Inst { get; set; } = new();
-
-	[Doc("ASP.NET 的配置來源（appsettings.json ＋ 環境變量 ＋ 命令列）。")]
-	public IConfiguration Configuration { get; set; } = null!;
-
-	[Doc($$"""
-	讀字符串。鍵不存在時用 {nameof(Dflt)}。
-	#Prm[{{nameof(Key)}}][配置鍵，來自 {nameof(KeysServerCfg)}。]
-	#Prm[{{nameof(Dflt)}}][默認值。]
-	""")]
-	public str GetStr(IKeyNode Key, str Dflt = "") {
-		return Configuration[Key.BuildFullPath(":")] ?? Dflt;
-	}
-
-	[Doc($$"""
-	讀整數。缺失或格式不對時用 {nameof(Dflt)}——配置寫錯不該讓服務起不來，
-	但會在日誌裡留一行警告（見 `Program`）。
-	#Prm[{{nameof(Key)}}][配置鍵。]
-	#Prm[{{nameof(Dflt)}}][默認值。]
-	""")]
-	public i32 GetI32(IKeyNode Key, i32 Dflt) {
-		var Raw = Configuration[Key.BuildFullPath(":")];
-		if (i32.TryParse(Raw, out var V)) {
-			return V;
-		}
-		return Dflt;
-	}
-
-	[Doc($$"""
-	組 PostgreSQL 連接串。集中在一處，免得連接串字符串散落各處。
-	#Rtn[Npgsql 可用的連接串。]
-	""")]
-	public str PgConnStr() {
-		return $"""
-			Host={GetStr(KeysServerCfg.Pg.Host)}
-			;Port={GetI32(KeysServerCfg.Pg.Port, 5432)}
-			;Database={GetStr(KeysServerCfg.Pg.Database)}
-			;Username={GetStr(KeysServerCfg.Pg.UserId)}
-			;Password={GetStr(KeysServerCfg.Pg.Password)}
-			""";
-	}
-}
-
-

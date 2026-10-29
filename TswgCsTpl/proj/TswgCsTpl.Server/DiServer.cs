@@ -7,11 +7,13 @@ using Tsinswreng.CsSql;
 using Tsinswreng.CsSql.Postgres;
 using Tsinswreng.CsSql.Postgres.Di;
 using TswgCsTpl.Infra;
+using TswgCsTpl.Infra.Cfg;
 using TswgCsTpl.Server.Db;
 using TswgCsTpl.Server.Db.Migrations;
 using TswgCsTpl.Server.Domains.User;
 using TswgCsTpl.Server.Domains.User.Dao;
 using TswgCsTpl.Server.Domains.User.Svc;
+using TswgCsTpl.Server.Infra.Cfg;
 using TswgCsTpl.Domains.User.Po;
 using TswgCsTpl.Domains.User.Svc;
 
@@ -28,14 +30,16 @@ public static class DiServer {
 	[Doc($$"""
 	註冊服務端全部服務。
 	#Rtn[同一個 {nameof(IServiceCollection)}，便於串接。]
-	#Note[配置不當參數傳入：`ServerCfg.Inst.Configuration` 由 `Program` 在建容器前設好，
+	#Note[配置不當參數傳入：`ServerCfg.Inst` 由 `Program` 在建容器前 Setup 好，
 	`ServerDb.Inst` 因此能自行讀出連接串。]
 	""")]
 	public static IServiceCollection SetupServer(
 		this IServiceCollection z
 	) {
-		// 0: 共享層（I18n、型別元資料）。
+		// 0: 共享層（I18n、型別元資料）與服務端的配置門面。
 		z.SetupCore();
+		// 服務端用自己那一個配置實例，不是客戶端的 AppCfg：兩者的檔案與鍵族都不同。
+		z.SetupCfg(ServerCfg.Inst);
 
 		// 1: CsSql 固定配方。DataSource 與 TblMgr 來自 ServerDb 單例（首次取用時已配好表）。
 		z.AddCsSqlPostgres(new PostgresCfg {

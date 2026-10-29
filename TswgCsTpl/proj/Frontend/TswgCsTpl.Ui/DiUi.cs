@@ -2,7 +2,9 @@ namespace TswgCsTpl.Ui;
 
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCore;
+using Tsinswreng.CsCfg;
 using TswgCsTpl.Infra;
+using TswgCsTpl.Infra.Cfg;
 using TswgCsTpl.Domains.User.Svc;
 using TswgCsTpl.Ui.Client;
 using TswgCsTpl.Ui.Views.Main;
@@ -30,15 +32,24 @@ public static class DiUi {
 		// 1: 共享層（I18n、型別元資料）。
 		z.SetupCore();
 
-		// 2: 服務端位址。默認本機；換部署時在此覆寫（或由入口層註冊自己的實現）。
+		// 2: 客戶端的配置門面。三個寬度都指向 AppCfg.Inst 那一個實例。
+		//    前提是宿主已經先做過 AppCfg.Inst.Setup(...)，見 DiCfg 的說明。
+		z.SetupCfg(AppCfg.Inst);
+
+		// 3: 服務端位址。默認本機；配置裡寫了就聽配置——
+		//    移動端連不到 localhost，這一項一定要能被配置覆寫。
+		var BaseUrl = AppCfg.Inst.Get(KeysAppCfg.ServerBaseUrl);
+		if (!str.IsNullOrWhiteSpace(BaseUrl)) {
+			DfltBaseUrl.Inst._BaseUrl = BaseUrl;
+		}
 		z.AddSingleton<I_GetBaseUrl>(DfltBaseUrl.Inst);
 
-		// 3: 會話狀態與 HTTP 門面：必須單例，否則換頁就丟登錄。
+		// 4: 會話狀態與 HTTP 門面：必須單例，否則換頁就丟登錄。
 		z.AddSingleton<UserSession>();
 		z.AddSingleton<IHttpCaller, HttpCaller>();
 		z.AddSingleton<ISvcUser, ClientUser>();
 
-		// 4: ViewModel：每次建立視圖一份，避免上一頁的輸入殘留到下一頁。
+		// 5: ViewModel：每次建立視圖一份，避免上一頁的輸入殘留到下一頁。
 		z.AddTransient<VmMain>();
 		z.AddTransient<VmAccount>();
 

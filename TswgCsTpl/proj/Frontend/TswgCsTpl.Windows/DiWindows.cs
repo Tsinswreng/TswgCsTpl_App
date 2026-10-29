@@ -3,6 +3,7 @@ namespace TswgCsTpl.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCore;
 using TswgCsTpl.Infra;
+using TswgCsTpl.Infra.Cfg;
 using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Ui;
 
@@ -20,11 +21,15 @@ public static class DiWindows {
 		// 1: 應用儲存區根目錄。桌面取可執行檔所在目錄。
 		z.AddSingleton<I_GetBaseDir>(AppDirBaseDirMgr.Inst);
 
-		// 2: 日誌出口。「主控台 ＋ 檔案」雙寫：從終端跑能當場看到，
+		// 2: 客戶端配置（雙源）。必須排在 SetupUi 之前——
+		//    UI 的默認語言與服務端位址都是從配置讀的。
+		AppCfg.Inst.Setup(AppDirBaseDirMgr.Inst);
+
+		// 3: 日誌出口。「主控台 ＋ 檔案」雙寫：從終端跑能當場看到，
 		//    雙擊啟動（WinExe 沒有終端）則留下 logs/<應用名>.log 事後查。
 		z.AddAppLog(MkrLogger.ConsoleEtFile(App.AppName));
 
-		// 3: 共用的 UI 層（內部會先接上共享層的 SetupCore）。
+		// 4: 共用的 UI 層（內部會先接上共享層的 SetupCore）。
 		z.SetupUi();
 
 		return z;

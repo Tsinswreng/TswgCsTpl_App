@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Tsinswreng.CsCore;
+using Tsinswreng.CsCfg;
 using TswgCsTpl.Infra.Json;
 using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Server.Db.Migrations;
@@ -29,12 +30,17 @@ public static class Program {
 		// 1: 日誌。宿主有終端，故用主控台。
 		AppLog.Inst.InnerLogger = MkrLogger.Console(nameof(TswgCsTpl.Server));
 
-		var Builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = Args });
-
 		// 2: 配置門面先接上，之後 ServerDb 才能讀 Pg 鍵。
-		ServerCfg.Inst.Configuration = Builder.Configuration;
+		//    必須早於建 Builder：Kestrel 的監聽端口就是從配置讀的。
+		//    用執行檔目錄而不是當前工作目錄——從服務管理器或捷徑啟動時，工作目錄可以是任何地方。
+		ServerCfg.Inst.Setup(AppContext.BaseDirectory);
+
+		// 3: 不把命令列參數交給 ASP.NET 的配置系統：本服務端不用 IConfiguration，
+		//    `--migrate` 由下面的 Args 自己判斷。傳空集合是刻意的，避免出現「兩套配置」的錯覺。
+		var Builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = [] });
+
 		Builder.WebHost.UseKestrel(o => {
-			o.ListenAnyIP(ServerCfg.Inst.GetI32(KeysServerCfg.Http.Port, 5080));
+			o.ListenAnyIP(ServerCfg.Inst.Get(KeysServerCfg.Http.Port));
 		});
 
 		// 3: JSON：把源生成上下文放進解析器鏈首位（AOT 必需）。
@@ -65,7 +71,7 @@ public static class Program {
 		App.UseMiddleware<TokenAuthMidware>();
 		CtrlrUser.Map(App.MapGroup("/"));
 
-		AppLog.Info($"服務啟動：http://0.0.0.0:{ServerCfg.Inst.GetI32(KeysServerCfg.Http.Port, 5080)}");
+		AppLog.Info($"服務啟動：http://0.0.0.0:{ServerCfg.Inst.Get(KeysServerCfg.Http.Port)}");
 		await App.RunAsync();
 		return;
 	}

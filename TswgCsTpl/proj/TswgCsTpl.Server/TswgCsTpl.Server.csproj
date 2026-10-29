@@ -23,4 +23,11 @@
 		<ProjectReference Include="../../../../Tsinswreng.CsSql/proj/Tsinswreng.CsSql.Postgres/Tsinswreng.CsSql.Postgres.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- 配置檔要跟著執行檔走：ServerCfg 從 AppContext.BaseDirectory 讀它，
+			 所以只寫 CopyToOutputDirectory（更新既有項目）不夠——Web SDK 的預設 None 項目
+			 不含 .jsonc，這裡以 Update 補上複製行為即可，不必 Remove 再 Add。 -->
+		<None Update="ServerCfg.jsonc" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
 </Project>

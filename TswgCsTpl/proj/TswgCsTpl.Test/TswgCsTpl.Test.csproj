@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
@@ -7,5 +7,11 @@
 	<ItemGroup>
 		<PackageReference Include="Tsinswreng.CsTreeTest" Version="0.1.1-alpha" />
 	</ItemGroup>
+
+	<!-- 刻意不引用 ../TswgCsTpl：它會拉進本地的 Tsinswreng.CsU128Id，
+		 而 CsTreeTest 0.1.1-alpha 在執行期仍要找舊型別 ToolU128Id（本地已改名 U128IdExtn），
+		 一旦兩者同時出現就在建 TestNode 時拋 TypeLoadException。
+		 在那個版本差補上之前，應用側的配置只能另外驗。 -->
+
 
 </Project>
