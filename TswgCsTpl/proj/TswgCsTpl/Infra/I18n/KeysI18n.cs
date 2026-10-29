@@ -67,7 +67,7 @@ public static class KeysI18n {
 	public static I18nKey EmailInvalid = Mk1(nameof(EmailInvalid));
 
 	[Doc("「{0} 不可為空」。")]
-	public static I18nKey CannotBeEmpty = Mk1(nameof(CannotBeEmpty));
+	public static I18nKey __CannotBeEmpty = Mk1(nameof(__CannotBeEmpty));
 
 	[Doc("「當前用戶」標題。")]
 	public static I18nKey Me = Mk1(nameof(Me));
@@ -88,7 +88,7 @@ public static class KeysI18n {
 	public static IList<II18nKey> All { get; } = [
 		AppTitle, Login, Register, Logout, UniqName, Email, Password, ConfirmPassword,
 		NickName, Identity, LoginSucceeded, RegisterSucceeded, LogoutSucceeded,
-		PasswordMismatch, EmailInvalid, CannotBeEmpty, Me, NotLogin, PleaseRetryLater,
+		PasswordMismatch, EmailInvalid, __CannotBeEmpty, Me, NotLogin, PleaseRetryLater,
 	];
 }
 

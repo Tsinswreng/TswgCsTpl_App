@@ -46,7 +46,7 @@ public partial class VmAccount {
 
 	[Doc("把界面上的空值校驗集中在一處：登錄／註冊共用同一套文案。")]
 	static str MkVacant(II18n I18n, II18nKey FieldKey) {
-		return I18n.Get(KeysI18n.CannotBeEmpty, I18n[FieldKey]);
+		return I18n.Get(KeysI18n.__CannotBeEmpty, I18n[FieldKey]);
 	}
 
 	public partial async Task<nil> LoginAsy(CT Ct) {

@@ -11,7 +11,7 @@ using TswgCsTpl.Ui.Infra;
 
 public partial class ViewAccount {
 	[Doc("界面文案門面。")]
-	II18n I18n => AppI18n.Inst;
+	II18n I => AppI18n.Inst;
 
 	public partial ViewAccount() {
 		// Vm 由業務層的 Di 門面解析：容器有註冊就用容器提供的，否則退回 VmAccount.Mk()。
@@ -46,15 +46,15 @@ public partial class ViewAccount {
 		.Children(
 			// ── 登錄區 ──
 			new TextBlock()
-				.Text(I18n[KeysI18n.Login])
+				.Text(I[KeysI18n.Login])
 				.FontSize(18)
 				.Margin(new Thickness(12, 12, 12, 0)),
 
-			Field(I18n[KeysI18n.Identity], new TextBox()
+			Field(I[KeysI18n.Identity], new TextBox()
 				.With(t => { _TxtIdentity = t; })
 				.Text(Vm, x => x.Identity)),
 
-			Field(I18n[KeysI18n.Password], new TextBox()
+			Field(I[KeysI18n.Password], new TextBox()
 				.With(t => { _TxtPassword = t; t.PasswordChar = '●'; })
 				.Text(Vm, x => x.Password)),
 
@@ -67,34 +67,34 @@ public partial class ViewAccount {
 							b.Classes.Add(Cls.AccountBtn);
 							b.OnClick(_ => Vm.FireLogin());
 						})
-						.Content(I18n[KeysI18n.Login]),
+						.Content(I[KeysI18n.Login]),
 					new Button()
 						.With(b => {
 							b.Classes.Add(Cls.AccountBtn);
 							b.OnClick(_ => Vm.FireLogout());
 						})
-						.Content(I18n[KeysI18n.Logout])
+						.Content(I[KeysI18n.Logout])
 				),
 
 			// ── 註冊區 ──
 			new TextBlock()
-				.Text(I18n[KeysI18n.Register])
+				.Text(I[KeysI18n.Register])
 				.FontSize(18)
 				.Margin(new Thickness(12, 12, 12, 0)),
 
-			Field(I18n[KeysI18n.UniqName], new TextBox()
+			Field(I[KeysI18n.UniqName], new TextBox()
 				.With(t => { _TxtRegUniqName = t; })
 				.Text(Vm, x => x.RegUniqName)),
 
-			Field(I18n[KeysI18n.Email], new TextBox()
+			Field(I[KeysI18n.Email], new TextBox()
 				.With(t => { _TxtRegEmail = t; })
 				.Text(Vm, x => x.RegEmail)),
 
-			Field(I18n[KeysI18n.Password], new TextBox()
+			Field(I[KeysI18n.Password], new TextBox()
 				.With(t => { _TxtRegPassword = t; t.PasswordChar = '●'; })
 				.Text(Vm, x => x.RegPassword)),
 
-			Field(I18n[KeysI18n.ConfirmPassword], new TextBox()
+			Field(I[KeysI18n.ConfirmPassword], new TextBox()
 				.With(t => { _TxtRegConfirm = t; t.PasswordChar = '●'; })
 				.Text(Vm, x => x.RegConfirmPassword)),
 
@@ -104,7 +104,7 @@ public partial class ViewAccount {
 					b.Margin = new Thickness(12, 4);
 					b.OnClick(_ => Vm.FireRegister());
 				})
-				.Content(I18n[KeysI18n.Register]),
+				.Content(I[KeysI18n.Register]),
 
 			// ── 狀態列 ──
 			new TextBlock()
