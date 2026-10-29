@@ -7,11 +7,11 @@ using Tsinswreng.CsKeyNode;
 服務端配置鍵族（CsKeyNode）。
 
 *鍵與值分離*：鍵在這裡聲明（有靜態型別、有默認值、可跳轉），值從
-{nameof(ServerCfg)} 的源裡按路徑取。業務側一律用 `ServerCfg.Inst.Get(KeysServerCfg.Xxx)`，
+{{nameof(ServerCfg)}} 的源裡按路徑取。業務側一律用 `ServerCfg.Inst.Get(KeysServerCfg.Xxx)`，
 不得出現字符串鍵名。
 
 *路徑是分段而非字符串*：`TryGet` 收的是 `IReadOnlyList<str>`，所以鍵裡的
-{nameof(MkrKeyNode)} 分隔符只用於顯示與日誌，不參與取值。
+{{nameof(MkrKeyNode)}} 分隔符只用於顯示與日誌，不參與取值。
 
 *與 ASP.NET 配置的關係*：沒有關係。本服務端不使用 `Microsoft.Extensions.Configuration`，
 `ServerCfg.jsonc` 就是唯一的配置來源。環境變量若要參與，得另外給一個源，不做隱式覆蓋。

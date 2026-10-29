@@ -9,41 +9,30 @@ public partial class AppCfg{
 	public partial void Setup(I_GetBaseDir BaseDir){
 		// 門面的名字: 事件負載與日誌裡用它標識「這一層」
 		Name = "app";
+		var Dir = BaseDir.GetBaseDir();
 
-		// 1: 只讀那份。檔案不存在就當空源; 流不長期開著, 每次要用才開(見 CfgFile 的說明)。
-		RoCfgPath = MkCfgPath(BaseDir, RoCfgFileName);
-		RoCfg = new JsonCfgReader(null, "file");
-		RoCfg.FnReload = ()=> CfgFile.Read(RoCfgPath, RoCfg.DocOpts, RoCfg.MkDict);
-		RoCfg.FnReloadAsy = (Ct)=> CfgFile.ReadAsy(RoCfgPath, RoCfg.DocOpts, RoCfg.MkDict, Ct);
-		// 建構子沒有流時不會載入, 這裡補一次; 直接賦 Dict 而不是呼叫 Reload, 免得 Setup 期間就拋事件
-		RoCfg.Dict = CfgFile.Read(RoCfgPath, RoCfg.DocOpts, RoCfg.MkDict);
+		// 1: 出廠那份。檔案不存在就當空源; 開關檔與初始讀取都在源的建構子裡
+		var Ro = new JsonFileCfgReader(Path.Combine(Dir, RoCfgFileName), RoSrcName);
+		RoCfg = Ro;
+		RoCfgPath = Ro.Path;
 
-		// 2: 可寫那份。位置可以由只讀配置的 RwCfgPath 鍵改寫,
-		//    所以必須先讀過只讀配置才決定——這是兩份檔案之間唯一的耦合。
-		var RwRel = RoCfg.Get(KeysAppCfg.RwCfgPath);
-		if(str.IsNullOrWhiteSpace(RwRel)){
-			RwRel = DfltRwCfgFileName;
+		// 2: 日常那份。位置由出廠配置的引導鍵決定, 所以必須先讀過出廠那份。
+		//    這條耦合是本應用的策略, 庫不知道「配置裡有一個鍵指向配置檔」這種事
+		var RwCfgRelPath = Ro.Get(KeysAppCfg.RwCfgPath);
+		if(str.IsNullOrWhiteSpace(RwCfgRelPath)){
+			// 走到這裡不是「沒有配置檔」而是「配置檔把引導鍵寫成空串」, 屬於部署或手改錯誤。
+			// 不用 KeysErr: 那不是給終端使用者看的訊息, 而是啟動期的不變式被破壞,
+			// 直接讓它帶著檔案與鍵名崩掉, 比靜默退到某個默認檔名好查。
+			throw new InvalidOperationException(
+				$"Read-only config '{RoCfgPath}' resolved '{KeysAppCfg.RwCfgPath}' to an empty path."
+			);
 		}
-		RwCfgPath = MkCfgPath(BaseDir, RwRel);
-		RwCfg = new JsonCfgAccessor(null, null, "gui");
-		RwCfg.FnReload = ()=> CfgFile.Read(RwCfgPath, RwCfg.DocOpts, RwCfg.MkDict);
-		RwCfg.FnReloadAsy = (Ct)=> CfgFile.ReadAsy(RwCfgPath, RwCfg.DocOpts, RwCfg.MkDict, Ct);
-		RwCfg.FnSave = (Dict)=> CfgFile.Write(RwCfgPath, Dict, RwCfg.WriterOpts);
-		RwCfg.FnSaveAsy = (Dict)=> CfgFile.WriteAsy(RwCfgPath, Dict, RwCfg.WriterOpts, default);
-		// 已有的 GUI 配置要先讀進來, 否則第一次 Save 會把它整份蓋掉
-		RwCfg.Dict = CfgFile.Read(RwCfgPath, RwCfg.DocOpts, RwCfg.MkDict);
+		var Rw = new JsonFileCfgAccessor(Path.Combine(Dir, RwCfgRelPath), RwSrcName);
+		RwCfg = Rw;
+		RwCfgPath = Rw.Path;
 
-		// 3: 疊起來。順序即優先級: 只讀那份在前, GUI 那份在後。
-		//    SetSrcs 會負責訂閱各源的事件, 之後變更信號就從這一層轉發出去。
-		SetSrcs([RoCfg, RwCfg]);
-		// Writable 必須是 Srcs 的一員, 所以只能放在 SetSrcs 之後; 順序反了 setter 會拋
-		Writable = RwCfg;
-	}
-
-	/// 拼出配置檔的絕對路徑。
-	/// 走一次 GetFullPath 是為了把分隔符正規化: 配置裡寫 `sub/Gui.jsonc` 與 `sub\Gui.jsonc`
-	/// 應該得到同一個字符串, 否則日誌裡會出現兩種寫法、比對路徑時也容易失敗。
-	private static str MkCfgPath(I_GetBaseDir BaseDir, str Rel){
-		return Path.GetFullPath(BaseDir.Combine(Rel));
+		// 3: 疊起來: 只讀在前、日常在後, 寫入只落日常那份(見 ILayeredCfgAccessorExtn.SetRoRw)。
+		//    本應用只有一個只讀源, 所以清單裡放它一個
+		this.SetRoRw([Ro], Rw);
 	}
 }

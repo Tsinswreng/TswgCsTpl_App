@@ -7,11 +7,11 @@ using Tsinswreng.CsKeyNode;
 客戶端配置鍵族（CsKeyNode）。
 
 *鍵與值分離*：鍵在這裡聲明（有靜態型別、有默認值、可跳轉），值從
-{nameof(AppCfg)} 的兩個源裡按路徑取。業務側一律用 `AppCfg.Inst.Get(KeysAppCfg.Xxx)`，
+{{nameof(AppCfg)}} 的兩個源裡按路徑取。業務側一律用 `AppCfg.Inst.Get(KeysAppCfg.Xxx)`，
 不得出現字符串鍵名。
 
 *路徑是分段而非字符串*：`TryGet` 收的是 `IReadOnlyList<str>`，所以鍵裡的
-{nameof(MkrKeyNode)} 分隔符只用於顯示與日誌，不參與取值。
+{{nameof(MkrKeyNode)}} 分隔符只用於顯示與日誌，不參與取值。
 
 *默認值的去處*：靜態型別鍵上的第三個參數就是默認值。配置裡沒有這個鍵時，
 `ICfgReaderExtn.Get<T>` 直接回它——業務側不必再寫一次 `?? 16.0` 這種重複。
@@ -28,8 +28,11 @@ public class KeysAppCfg : KeysDeclBase<KeysAppCfg>, IStaticKeysDecl {
 	public static KeyNode<str> Lang = Mk(null, [nameof(Lang)], "zh-CN");
 
 	[Doc("""
-	GUI 保存的那份配置檔的路徑，相對應用儲存區。
-	它可以被開發者那份只讀配置改寫，所以實際位置要在讀過只讀配置之後才決定。
+	引導鍵：GUI 保存的那份配置檔的路徑，相對應用儲存區。
+	它可以被開發者那份出廠配置改寫，所以實際位置要在讀過出廠配置之後才決定。
+
+	這裡的默認值是默認檔名的*唯一*出處：不再另設一個同名常量，
+	否則出廠檔把這個鍵設成空串時，就會有兩處都想決定「改用什麼檔名」。
 	""")]
 	public static KeyNode<str> RwCfgPath = Mk(null, [nameof(RwCfgPath)], "App.Rw.jsonc");
 }

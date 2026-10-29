@@ -5,13 +5,13 @@ using Tsinswreng.CsCore;
 using Tsinswreng.CsCfg;
 
 [Doc($$"""
-配置層的依賴注入裝配（程序集 `TswgCsTpl` 的 Cfg 部分 → {nameof(DiCfg)}）。
+配置層的依賴注入裝配（程序集 `TswgCsTpl` 的 Cfg 部分 → {{nameof(DiCfg)}}）。
 
 *寫法照文檔約定*：`public static class DiXxx` ＋ `SetupXxx(this IServiceCollection z)`。
 
 *為什麼要傳入門面*：客戶端與服務端各有自己的配置檔案與鍵族，
 共用同一組接口但不同一個實例。這裡只管註冊，不決定是哪一個——
-決定權在裝配它的那一層（`DiUi` 用 {nameof(AppCfg)}，`DiServer` 用 `ServerCfg`）。
+決定權在裝配它的那一層（`DiUi` 用 {{nameof(AppCfg)}}，`DiServer` 用 `ServerCfg`）。
 
 *同一個實例註冊四種寬度*：門面同時是讀者、訪問器與聚合層，
 但注入方不該為了讀一個值而拿到寫入能力。故按需注入：
@@ -24,7 +24,7 @@ public static class DiCfg {
 	[Doc($$"""
 	把一個配置門面註冊成四種寬度，全部指向同一個實例。
 	#Prm[{{nameof(Cfg)}}][已接好源的門面；尚未呼叫 Setup 的門面也能註冊，只是空的。]
-	#Rtn[同一個 {nameof(IServiceCollection)}，便於串接。]
+	#Rtn[同一個 {{nameof(IServiceCollection)}}，便於串接。]
 	""")]
 	public static IServiceCollection SetupCfg(
 		this IServiceCollection z

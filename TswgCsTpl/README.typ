@@ -303,11 +303,16 @@ App.DiOrMk
 	#H[配置與遷移][
 		+ 配置用 `Tsinswreng.CsCfg`：鍵用 CsKeyNode 聲明（`KeysAppCfg`／`KeysServerCfg`），
 		值按路徑從源裡取，`Get(鍵)` 取不到時回鍵上宣告的默認值
+		+ *庫只給機制*：`JsonFileCfgReader`／`JsonFileCfgAccessor` 收路徑，
+		開關檔、原子寫（先寫 `*.tmp` 再搬移）、「檔案不存在即空源」都由庫負責；
+		兩份檔誰只讀誰可寫、檔名叫什麼、日常檔位置由哪個鍵決定，全部寫在本倉庫的 `AppCfg` 裡。
+		`ILayeredCfgAccessorExtn.SetRoRw(只讀源清單, 可寫源)` 只是把「讀源依序在前、唯一可寫源收尾」收成一個入口
 		+ *服務端單源*：`ServerCfg.jsonc` 落在執行檔目錄，由運維改檔案；
 		不使用 ASP.NET 的 `IConfiguration`，環境變量不會自動覆蓋
-		+ *客戶端雙源*：`App.jsonc`（開發者手寫、只讀）疊在 `App.Rw.jsonc`（GUI 保存、唯一可寫）之上，
-		前優先；`TryGet` 會吐出命中的源，設定頁可據此顯示「此項由配置文件接管」
-		+ 讀寫都不長期佔住檔案：每次開、用完關，存檔先寫 `*.tmp` 再搬移，中途失敗不會留半份配置
+		+ *客戶端雙源*：`App.jsonc`（出廠、只讀）疊在 `App.Rw.jsonc`（日常、唯一可寫）之上，
+		只讀那份優先；日常檔的位置由 `KeysAppCfg.RwCfgPath` 這個引導鍵決定（它的默認值就是默認檔名），
+		所以 `AppCfg.Setup` 必須先讀出廠檔——這條耦合是本應用的策略，不在庫裡；
+		`TryGet` 會吐出命中的源，設定頁可據此顯示「此項由配置文件接管」
 		+ 首次部署：`dotnet run --project proj/TswgCsTpl.Server -- --migrate`
 	]
 

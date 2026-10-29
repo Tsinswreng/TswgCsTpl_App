@@ -11,7 +11,10 @@ using Tsinswreng.CsCfg.Json;
 服務端的配置由運維改檔案，不經程序寫入，所以沒有可寫源——
 `TrySetNoSave` 與 `RmPathNoSave` 在這一層一律回 false，`Save` 是 no-op。
 
-*為何仍然是 {nameof(LayeredCfgAccessor)}*：形狀與客戶端保持一致，
+*檔案怎麼讀*：用庫的 {{nameof(JsonFileCfgReader)}}，每次取值前後的開關檔由它負責，
+檔案不存在就當空源、全部走鍵上宣告的默認值。本層沒有自己的檔案讀寫代碼。
+
+*為何仍然是 {{nameof(LayeredCfgAccessor)}}*：形狀與客戶端保持一致，
 日後要加「環境變量源」或「密鑰源」時只是多一個 `AddSrc`，接口與呼叫方都不用改。
 
 *沒有 Microsoft.Extensions.Configuration*：ASP.NET 自帶那套配置在本服務端不使用，
@@ -30,16 +33,23 @@ using Tsinswreng.CsCfg.Json;
 public partial class ServerCfg : LayeredCfgAccessor {
 
 	[Doc("全局唯一實例。由 `Program` 在建容器之前 Setup；設定前取用只會得到空源（全走默認值）。")]
-	public static ServerCfg Inst { get; set; } = new();
+	public static ServerCfg Inst { get; } = new();
 
 	[Doc("配置檔名；位於執行檔目錄。")]
 	public const str CfgFileName = "ServerCfg.jsonc";
 
-	[Doc(@$"唯一的讀者。Setup 之後才有值；檔案不存在時它是一個空源，全走鍵上宣告的默認值。")]
-	public JsonCfgReader? Cfg { get; set; }
+	[Doc("源的技術標識；多源裝配時它就是「由誰接管」的依據。")]
+	public const str SrcName = "file";
 
-	[Doc(@$"配置檔的實際路徑。Setup 之後才有值，供日誌與診斷顯示。")]
-	public str CfgPath { get; set; } = "";
+	[Doc(@$"
+	唯一的讀者。{nameof(Setup)} 之後才有值；檔案不存在時它是一個空源，全走鍵上宣告的默認值。
+
+	對外只給 {nameof(ICfgReader)}: 本層沒有可寫源, 型別上就不該看起來寫得進去。
+	")]
+	public ICfgReader? Cfg { get; private set; }
+
+	[Doc(@$"配置檔的實際路徑(絕對)。{nameof(Setup)} 之後才有值，供日誌與診斷顯示。")]
+	public str CfgPath { get; private set; } = "";
 
 	[Doc($$"""
 	接上配置源。
