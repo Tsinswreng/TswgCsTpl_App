@@ -10,9 +10,12 @@ using E = KeysErr;
 [Doc($$"""
 英文譯文。鍵與 {{nameof(MsgZhCn)}} 完全對應；缺一條 {{nameof(I18nSet.Verify)}} 會在構建期報出來。
 """)]
-public static class MsgEn {
+//TODO 弄成 PackEn: ILangPack, UI文字與異常分爲兩個成員。
+//把BCP47語言標籤直寫進成員中。
+public class MsgEn: ILangPack {
+	public LangInfo LangInfo{get;set;} = new(Code: "en");
 	[Doc("本語言的全部譯文。")]
-	public static IList<MsgEntry> Entries { get; } = [
+	public IList<MsgEntry> MsgEntrys { get;set;} = [
 		// ── 界面文案 ──
 		new(I.AppTitle, "TswgCsTpl"),
 		new(I.Login, "Log in"),

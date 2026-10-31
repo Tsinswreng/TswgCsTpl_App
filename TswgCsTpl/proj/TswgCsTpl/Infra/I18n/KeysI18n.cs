@@ -2,7 +2,7 @@ namespace TswgCsTpl.Infra.I18n;
 
 using Tsinswreng.CsCore;
 using Tsinswreng.CsI18n;
-
+using K = Tsinswreng.CsI18n.I18nKey;
 [Doc($$"""
 界面文案鍵：**平鋪**一層，不按畫面／模塊分組。
 
@@ -17,66 +17,66 @@ using Tsinswreng.CsI18n;
 """)]
 public static class KeysI18n {
 	[Doc("造一個鍵。目前全部是單段，故父節點傳 null。")]
-	static I18nKey Mk1(str Name) {
-		return I18nKey.Mk(null, [Name]);
+	static K Mk1(str Name) {
+		return K.Mk(null, [Name]);
 	}
 
 	[Doc("應用標題。")]
-	public static I18nKey AppTitle = Mk1(nameof(AppTitle));
+	public static K AppTitle = Mk1(nameof(AppTitle));
 
 	[Doc("「登錄」。")]
-	public static I18nKey Login = Mk1(nameof(Login));
+	public static K Login = Mk1(nameof(Login));
 
 	[Doc("「註冊」。")]
-	public static I18nKey Register = Mk1(nameof(Register));
+	public static K Register = Mk1(nameof(Register));
 
 	[Doc("「退出登錄」。")]
-	public static I18nKey Logout = Mk1(nameof(Logout));
+	public static K Logout = Mk1(nameof(Logout));
 
 	[Doc("「登錄名」。")]
-	public static I18nKey UniqName = Mk1(nameof(UniqName));
+	public static K UniqName = Mk1(nameof(UniqName));
 
 	[Doc("「郵箱」。")]
-	public static I18nKey Email = Mk1(nameof(Email));
+	public static K Email = Mk1(nameof(Email));
 
 	[Doc("「密碼」。")]
-	public static I18nKey Password = Mk1(nameof(Password));
+	public static K Password = Mk1(nameof(Password));
 
 	[Doc("「確認密碼」。")]
-	public static I18nKey ConfirmPassword = Mk1(nameof(ConfirmPassword));
+	public static K ConfirmPassword = Mk1(nameof(ConfirmPassword));
 
 	[Doc("「暱稱」。")]
-	public static I18nKey NickName = Mk1(nameof(NickName));
+	public static K NickName = Mk1(nameof(NickName));
 
 	[Doc("「登錄名或郵箱」。")]
-	public static I18nKey Identity = Mk1(nameof(Identity));
+	public static K Identity = Mk1(nameof(Identity));
 
 	[Doc("登錄成功提示。")]
-	public static I18nKey LoginSucceeded = Mk1(nameof(LoginSucceeded));
+	public static K LoginSucceeded = Mk1(nameof(LoginSucceeded));
 
 	[Doc("註冊成功提示。")]
-	public static I18nKey RegisterSucceeded = Mk1(nameof(RegisterSucceeded));
+	public static K RegisterSucceeded = Mk1(nameof(RegisterSucceeded));
 
 	[Doc("退出登錄成功提示。")]
-	public static I18nKey LogoutSucceeded = Mk1(nameof(LogoutSucceeded));
+	public static K LogoutSucceeded = Mk1(nameof(LogoutSucceeded));
 
 	[Doc("兩次密碼不一致。")]
-	public static I18nKey PasswordMismatch = Mk1(nameof(PasswordMismatch));
+	public static K PasswordMismatch = Mk1(nameof(PasswordMismatch));
 
 	[Doc("郵箱格式不合法。")]
-	public static I18nKey EmailInvalid = Mk1(nameof(EmailInvalid));
+	public static K EmailInvalid = Mk1(nameof(EmailInvalid));
 
 	[Doc("「{0} 不可為空」。")]
-	public static I18nKey __CannotBeEmpty = Mk1(nameof(__CannotBeEmpty));
+	public static K __CannotBeEmpty = Mk1(nameof(__CannotBeEmpty));
 
 	[Doc("「當前用戶」標題。")]
-	public static I18nKey Me = Mk1(nameof(Me));
+	public static K Me = Mk1(nameof(Me));
 
 	[Doc("尚未登錄。")]
-	public static I18nKey NotLogin = Mk1(nameof(NotLogin));
+	public static K NotLogin = Mk1(nameof(NotLogin));
 
 	[Doc("「請稍後重試」。")]
-	public static I18nKey PleaseRetryLater = Mk1(nameof(PleaseRetryLater));
+	public static K PleaseRetryLater = Mk1(nameof(PleaseRetryLater));
 
 	[Doc($$"""
 	全部界面文案鍵。
