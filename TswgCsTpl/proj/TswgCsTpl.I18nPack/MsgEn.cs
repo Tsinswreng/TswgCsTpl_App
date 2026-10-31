@@ -7,12 +7,13 @@ using I = Infra.I18n.KeysI18n;
 using E = KeysErr;
 
 
+public partial class Langs{
 [Doc($$"""
-英文譯文。鍵與 {{nameof(MsgZhCn)}} 完全對應；缺一條 {{nameof(I18nSet.Verify)}} 會在構建期報出來。
+英文譯文。鍵與 {{nameof(ZhHant)}} 完全對應；缺一條 {{nameof(I18nSet.Verify)}} 會在構建期報出來。
 """)]
 //TODO 弄成 PackEn: ILangPack, UI文字與異常分爲兩個成員。
 //把BCP47語言標籤直寫進成員中。
-public class MsgEn: ILangPack {
+public class En: ILangPack {
 	public LangInfo LangInfo{get;set;} = new(Code: "en");
 	[Doc("本語言的全部譯文。")]
 	public IList<MsgEntry> MsgEntrys { get;set;} = [
@@ -48,3 +49,6 @@ public class MsgEn: ILangPack {
 		new(E.User.TokenExpired, "Your session has expired. Please log in again."),
 	];
 }
+
+}
+

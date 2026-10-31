@@ -6,6 +6,10 @@ using TswgCsTpl.Infra.I18n;
 
 using I = Infra.I18n.KeysI18n;
 using E = KeysErr;
+
+
+
+public partial class Langs{
 [Doc($$"""
 簡體中文譯文。
 
@@ -18,9 +22,12 @@ using E = KeysErr;
 
 *格式*：位置參數 `{0}`；默認引擎是 ICU MessageFormat，需要複數時照 ICU 語法寫。
 """)]
-public static class MsgZhCn {
+public class ZhHant: ILangPack{
+	
+	public LangInfo LangInfo{get;set;} = new(Code: "zh-Hant");
+	
 	[Doc("本語言的全部譯文（界面文案 ＋ 錯誤文案）。")]
-	public static IList<MsgEntry> Entries { get; } = [
+	public IList<MsgEntry> MsgEntrys { get; set;} = [
 		// ── 界面文案 ──
 		new(I.AppTitle, "TswgCsTpl"),
 		new(I.Login, "登錄"),
@@ -53,3 +60,6 @@ public static class MsgZhCn {
 		new(E.User.TokenExpired, "登錄已過期，請重新登錄"),
 	];
 }
+
+}
+
