@@ -9,9 +9,9 @@ using E = KeysErr;
 
 
 
-public partial class Langs{
+public partial class LangPacks{
 [Doc($$"""
-簡體中文譯文。
+繁體中文譯文。
 
 *原文就寫在這裏*：C# 的原始字符串可以多行、完全不必轉義，比 JSON 好寫；
 鍵一律引用 {{nameof(KeysI18n)}}／{{nameof(KeysErr)}} 的鍵物件，故鍵改名時這裏會編譯錯。
@@ -24,7 +24,7 @@ public partial class Langs{
 """)]
 public class ZhHant: ILangPack{
 	
-	public LangInfo LangInfo{get;set;} = new(Code: "zh-Hant");
+	public ILang Lang{get;set;} = new Lang(Code: "zh-Hant");
 	
 	[Doc("本語言的全部譯文（界面文案 ＋ 錯誤文案）。")]
 	public IList<MsgEntry> MsgEntrys { get; set;} = [

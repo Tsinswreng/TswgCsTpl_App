@@ -13,7 +13,7 @@ using K = Tsinswreng.CsI18n.I18nKey;
 *命名*：識別符即鍵字符串，照 msg-fmt-key 規範——
 顯示名稱的含義與英文譯文一致；`__` 表示參數佔位，一個 `__` 對應一個位置參數。
 
-*鍵在哪查*：與譯文一起被 `Msg<語言>` 引用，故鍵改名會讓翻譯檔編譯錯。
+*鍵在哪查*：與譯文一起被 `Langs/` 下的語言類引用，故鍵改名會讓翻譯檔編譯錯。
 """)]
 public static class KeysI18n {
 	[Doc("造一個鍵。目前全部是單段，故父節點傳 null。")]
@@ -77,18 +77,5 @@ public static class KeysI18n {
 
 	[Doc("「請稍後重試」。")]
 	public static K PleaseRetryLater = Mk1(nameof(PleaseRetryLater));
-
-	[Doc($$"""
-	全部界面文案鍵。
-
-	*為何要這份清單*：NativeAOT 下不能靠反射列舉靜態欄位，
-	而運行時的覆蓋率檢查（每個語言是否都翻了每個鍵）需要知道全集。
-	新增鍵時記得同步加進來——漏了不會編譯錯，但檢查會報「翻譯檔裡有未知鍵」。
-	""")]
-	public static IList<II18nKey> All { get; } = [
-		AppTitle, Login, Register, Logout, UniqName, Email, Password, ConfirmPassword,
-		NickName, Identity, LoginSucceeded, RegisterSucceeded, LogoutSucceeded,
-		PasswordMismatch, EmailInvalid, __CannotBeEmpty, Me, NotLogin, PleaseRetryLater,
-	];
 }
 

@@ -62,26 +62,15 @@ public static class KeysErr {
 		[Doc("令牌已過期或被撤銷。客戶端應引導重新登錄。")]
 		public static K TokenExpired = Mk(_R, [nameof(TokenExpired)]);
 	}
-
-	[Doc($$"""
-	全部錯誤鍵。
-
-	*為何要這份清單*：AOT 下不能反射列舉靜態欄位，而覆蓋率自檢需要知道「錯誤文案該有哪些」；
-	新增錯誤鍵時記得同步加進來。少了不會編譯錯，但自檢會報「缺少文案」。
-	""")]
-	public static IList<K> All { get; } = [
-		Common.ArgErr__, Common.UnknownErr, Common.NetWorkErr,
-		User.UniqNameTaken, User.EmailTaken, User.PasswordNotMatch, User.NotLogin, User.TokenExpired,
-	];
 }
 
 [Doc($$"""
 錯誤鍵樹的根。**刻意獨立成一個類型**，而不是 {{nameof(KeysErr)}} 的成員。
 
 *為何*：分組類（{{nameof(KeysErr)}}.Common 等）的鍵要以根為父。若根長在外層 {{nameof(KeysErr)}} 上，
-分組類初始化時讀根就會觸發 {{nameof(KeysErr)}} 初始化；而 {{nameof(KeysErr)}} 初始化又要讀
-{{nameof(KeysErr)}}.All（內含分組成員）——此時分組類**正在**初始化中，CLR 不允許重入，
-成員仍是 null，All 便永久帶着若干 null。根搬到獨立類型後，兩邊互不牽扯。
+分組類初始化時讀根就會觸發 {{nameof(KeysErr)}} 初始化，而外層類初始化又要碰分組成員——
+此時分組類**正在**初始化中，CLR 不允許重入，成員仍是 null。
+根搬到獨立類型後，兩邊互不牽扯。
 """)]
 internal static class ErrRoot {
 	[Doc("根鍵，路徑 `Error`。")]

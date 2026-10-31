@@ -19,10 +19,9 @@ public record MsgEntry(IKeyNode Key, str Text) {
 	public str KeyStr => Key.BuildFullPath(I18nDict.KeySep);
 }
 
-public record LangInfo(str Code);
 
 public interface ILangPack{
-	public LangInfo LangInfo{get;set;}
+	public ILang Lang{get;set;}
 	public IList<MsgEntry> MsgEntrys{get;set;}
 }
 

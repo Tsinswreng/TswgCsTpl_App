@@ -24,8 +24,8 @@ public class KeysAppCfg : KeysDeclBase<KeysAppCfg>, IStaticKeysDecl {
 	[Doc("服務端基地址，例如 `http://192.168.1.10:5080`。空串表示用內建的默認值。")]
 	public static KeyNode<str> ServerBaseUrl = Mk(null, [nameof(ServerBaseUrl)], "");
 
-	[Doc("界面語言代碼，例如 `zh-CN`、`en`。空串等於沒設，會退回鍵上的默認值。")]
-	public static KeyNode<str> Lang = Mk(null, [nameof(Lang)], "zh-CN");
+	[Doc("界面語言代碼，例如 `zh-Hant`、`en`。空串等於沒設，會退回鍵上的默認值。")]
+	public static KeyNode<str> Lang = Mk(null, [nameof(Lang)], "zh-Hant");
 
 	[Doc("""
 	引導鍵：GUI 保存的那份配置檔的路徑，相對應用儲存區。
