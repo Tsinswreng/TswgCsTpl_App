@@ -33,8 +33,11 @@ public static class DiCore {
 	public static IServiceCollection SetupCore(
 		this IServiceCollection z
 	) {
-		// 1: 界面文案的門面。注入 II18n 的地方與直接調 AppI18n.Inst 的地方指向同一份。
-		z.AddSingleton<II18n>(AppI18n.Inst);
+		// 1: 界面文案的門面。用工廠註冊而不是把 AppI18n.Inst 求值後塞進去：
+		//    屬性形式的 AddSingleton 會在裝配容器時就把值取出來，那時 AppI18n.Setup 可能還沒跑，
+		//    而 Inst 等於 Set.Cur，沒有語言就直接拋。工廠延到真正解析時才取，
+		//    故呼叫方只要保證 Setup 先於第一次解析即可。
+		z.AddSingleton<II18n>(_ => AppI18n.Inst);
 
 		// 2: 型別元資料（建表、倉儲映射、按名讀寫屬性都靠它）。
 		z.AddSingleton<ITypeInfoSrc>(AppTypeInfoSrc.Inst);

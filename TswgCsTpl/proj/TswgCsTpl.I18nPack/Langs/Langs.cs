@@ -6,35 +6,34 @@ using Tsinswreng.CsI18n;
 [Doc($$"""
 本專案的全部語言包。
 
-*為何是實例清單、不是字串清單*：語言清單只該有一份，而語言包本身就是清單的一項。
-清單由 {{nameof(All)}} 推導，故不會出現「清單寫了卻沒有譯文」或「有譯文卻漏在清單外」這種分裂。
-加一種語言＝`Langs/` 下多一個實作 {{nameof(ILangPack)}} 的類，再在 {{nameof(All)}} 多一個實例。
+*清單由反射得到，不是手寫的*：`Langs/` 下每個實作 {{nameof(ILangPack)}} 的類就是一種語言，
+本類把它們撈出來。加一種語言＝多加一個類，不必回來改任何清單；
+刪一種語言＝刪掉那個類。手寫清單要人跟著改，漏改不會編譯錯，
+還會出現「清單說有、實際沒有」的漂移，故這種清單在這裏不存在。
+
+*為何可以反射*：本專案只被 `TswgCsTpl.LangPack`（開發期工具）引用，那個工具不參與 AOT
+（見它的 csproj）。主程式不引用本專案，只看得到工具導出的 JSON。
 
 *默認語言不在這裡*：默認語言是執行期的選擇（見 `KeysAppCfg.Lang`），
 本專案只提供譯文，不替應用決定啟動時顯示哪一種。
-
-*本專案不隨主程式發佈*：主程式只看得到導出的 JSON，看不到這幾個類。
 """)]
 public partial class LangPacks {
 
 	[Doc($$"""
-	全部語言包。順序即加入 {{nameof(I18nSet)}} 的順序。
+	全部語言包，按語言代碼排序。
 
-	*為何不排序*：閱讀順序由這裡決定，與語言代碼的字典序無關。
+	*為何排序*：反射不保證型別的順序，介面上的語言選單若每次跑出來的次序都不同，
+	使用者會覺得界面在亂跳。排序是為了穩定，不是為了美觀。
+
+	*這裡不會有重複語言代碼*：兩個類若宣告同一個 Code，那是資料錯，
+	由 {{nameof(MkSet)}} 經 `Dictionary` 的既有行為曝露，不在這裡另外檢查。
 	""")]
-	public IList<ILangPack> All { get; } = [
-		new ZhHant(),
-		new En(),
-	];
+	public IList<ILangPack> All { get; } = MkAll();
 
-	[Doc($$"""
-	全部語言代碼，由 {{nameof(All)}} 推導。
-
-	*用途*：與主程式 `AppI18n.Langes` 比對，兩份清單不一致就讓生成失敗。
-	""")]
+	[Doc("全部語言代碼，由 " + nameof(All) + " 推導。")]
 	public IList<str> Codes {
 		get {
-			return All.Select(x => x.LangInfo.Code).ToList();
+			return All.Select(x => x.Lang.Code).ToList();
 		}
 	}
 
@@ -44,7 +43,7 @@ public partial class LangPacks {
 	#Rtn[對應的語言包；沒有時回 null。]
 	""")]
 	public ILangPack? Find(str Code) {
-		return All.FirstOrDefault(x => x.LangInfo.Code == Code);
+		return All.FirstOrDefault(x => x.Lang.Code == Code);
 	}
 
 	[Doc($$"""
@@ -74,8 +73,29 @@ public partial class LangPacks {
 	public I18nSet MkSet() {
 		var R = new I18nSet();
 		foreach (var Pack in All) {
-			R.AddLang(Pack.LangInfo.Code, MapOf(Pack));
+			R.AddLang(Pack.Lang.Code, MapOf(Pack));
 		}
 		return R;
+	}
+
+	[Doc($$"""
+	掃描本程序集，把每個 {{nameof(ILangPack)}} 實作都實例化一份。
+	#Rtn[按語言代碼排序的語言包清單。]
+	""")]
+	static IList<ILangPack> MkAll() {
+		var R = new List<ILangPack>();
+		foreach (var T in typeof(LangPacks).Assembly.GetTypes()) {
+			// 抽象類與介面不可能是「一種語言的譯文」，跳過。
+			if (T.IsAbstract || T.IsInterface) {
+				continue;
+			}
+			if (!typeof(ILangPack).IsAssignableFrom(T)) {
+				continue;
+			}
+			if (Activator.CreateInstance(T) is ILangPack Pack) {
+				R.Add(Pack);
+			}
+		}
+		return R.OrderBy(x => x.Lang.Code, StringComparer.Ordinal).ToList();
 	}
 }

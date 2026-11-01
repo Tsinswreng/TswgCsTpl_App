@@ -28,6 +28,12 @@ public static class DiAndroid {
 		// 3: 日誌出口：logcat。tag 用全名寫出，避免與 Android 的命名空間混淆。
 		z.AddAppLog(new AndroidLogger(TswgCsTpl.Ui.App.AppName));
 
+		// 3.5: i18n 來源。語言包落在外部私有目錄下的 Languages，
+		//      與配置檔同一個根，卸載即清。必須早於 SetupUi。
+		TswgCsTpl.Infra.I18n.AppI18n.Setup(
+			new TswgCsTpl.Infra.I18n.DirLangPackSrc(ExternalFilesBaseDirMgr.Inst)
+		);
+
 		// 4: 共用的 UI 層（內部會先接上共享層的 SetupCore）。
 		TswgCsTpl.Ui.DiUi.SetupUi(z);
 

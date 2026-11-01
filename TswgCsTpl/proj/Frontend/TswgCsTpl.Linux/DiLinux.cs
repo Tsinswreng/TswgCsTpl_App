@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCore;
 using TswgCsTpl.Infra;
 using TswgCsTpl.Infra.Cfg;
+using TswgCsTpl.Infra.I18n;
 using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Ui;
 
@@ -26,6 +27,10 @@ public static class DiLinux {
 
 		// 3: 日誌出口：主控台。
 		z.AddAppLog(MkrLogger.Console(App.AppName));
+
+		// 3.5: i18n 來源。排在日誌之後，因為語言包缺失與語言退回都要留痕。
+		//      必須早於 SetupUi，界面首次組裝就會取文案。
+		AppI18n.Setup(new DirLangPackSrc(AppDirBaseDirMgr.Inst));
 
 		// 4: 共用的 UI 層（內部會先接上共享層的 SetupCore）。
 		z.SetupUi();

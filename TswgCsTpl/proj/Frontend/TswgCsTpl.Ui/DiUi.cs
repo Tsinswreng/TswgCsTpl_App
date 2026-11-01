@@ -50,7 +50,10 @@ public static class DiUi {
 		z.AddSingleton<ISvcUser, ClientUser>();
 
 		// 5: ViewModel：每次建立視圖一份，避免上一頁的輸入殘留到下一頁。
-		z.AddTransient<VmMain>();
+		//    VmMain 刻意不註冊：它沒有任何依賴，且構造器是 protected（禁止外部 new）。
+		//    容器對「已註冊但無法建構」的服務會直接拋，不會回 null，
+		//    故 Di.DiOrMk<VmMain>() 的「退回 Mk()」分支永遠走不到，反而讓視圖一建立就崩。
+		//    交給 DiOrMk 走 Mk() 即可。
 		z.AddTransient<VmAccount>();
 
 		return z;
