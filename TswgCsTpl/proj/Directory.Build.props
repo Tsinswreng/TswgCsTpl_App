@@ -1,4 +1,7 @@
 <Project>
+	<!-- 本地庫路徑屬性 TswgLibsDir，定義在同目錄 TswgLibs.props。
+		 必須放在使用它的 ItemGroup 之前：MSBuild 逐行求值，導入晚了屬性就是空的。 -->
+	<Import Project="$(MSBuildThisFileDirectory)TswgLibs.props" />
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -32,30 +35,30 @@
 		 *為何走本地專案引用而不是 NuGet*：這些庫在工作區裡還在演進，NuGet 上的 alpha 版
 		 與本地 API 已經對不上（例如 CsSql 的拼接器只存在於本地版本）。
 
-		 路徑以 $(MSBuildThisFileDirectory) 為基準（= proj\），再上溯三層到工作區根，
-		 故不受各專案自身目錄深度的影響。
+		 路徑一律寫成 $(TswgLibsDir) + 庫目錄名，TswgLibsDir 定義在同目錄 TswgLibs.props，
+		 故 TswgLib 改名或搬家時只需改那一個檔案。
 
 		 前端專案（Frontend\ 下）有自己的一份 Directory.Build.props，不會繼承本檔；
 		 它們經由「Ui 引用業務項目」的 ProjectReference 轉傳取得這些依賴，故不必重複宣告。 -->
 	<ItemGroup>
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsCore/proj/Tsinswreng.CsCore/Tsinswreng.CsCore.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsTempus/proj/Tsinswreng.CsTempus/Tsinswreng.CsTempus.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsKeyNode/proj/Tsinswreng.CsKeyNode/Tsinswreng.CsKeyNode.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsErr/proj/Tsinswreng.CsErr/Tsinswreng.CsErr.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsCore/proj/Tsinswreng.CsCore/Tsinswreng.CsCore.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsTempus/proj/Tsinswreng.CsTempus/Tsinswreng.CsTempus.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsKeyNode/proj/Tsinswreng.CsKeyNode/Tsinswreng.CsKeyNode.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsErr/proj/Tsinswreng.CsErr/Tsinswreng.CsErr.csproj" />
 		<!-- WebAns/IWebAns/TypedErrView 都在 CsErr.Results（傳輸包絡），不是 CsErr 本體。
 			 少了這一行，`using Tsinswreng.CsErr.Results;` 會找不到型別。 -->
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsErr/proj/Tsinswreng.CsErr.Results/Tsinswreng.CsErr.Results.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsErr/proj/Tsinswreng.CsErr.Results/Tsinswreng.CsErr.Results.csproj" />
 		<!-- JSON 序列化門面（IJsonSerializer）與強類型值轉換器（JsonConvtr）。 -->
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsJson/proj/Tsinswreng.CsJson/Tsinswreng.CsJson.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsI18n/proj/Tsinswreng.CsI18n/Tsinswreng.CsI18n.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsU128Id/proj/Tsinswreng.CsU128Id/Tsinswreng.CsU128Id.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsRefl/proj/Tsinswreng.CsRefl/Tsinswreng.CsRefl.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsSql/proj/Tsinswreng.CsSql/Tsinswreng.CsSql.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsEntity/proj/Tsinswreng.CsEntity/Tsinswreng.CsEntity.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsJson/proj/Tsinswreng.CsJson/Tsinswreng.CsJson.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsI18n/proj/Tsinswreng.CsI18n/Tsinswreng.CsI18n.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsU128Id/proj/Tsinswreng.CsU128Id/Tsinswreng.CsU128Id.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsRefl/proj/Tsinswreng.CsRefl/Tsinswreng.CsRefl.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsSql/proj/Tsinswreng.CsSql/Tsinswreng.CsSql.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsEntity/proj/Tsinswreng.CsEntity/Tsinswreng.CsEntity.csproj" />
 		<!-- 配置骨架（鍵、多源疊加、按路徑取值）與 JSON 格式包。
 			 核心不含任何格式知識，JSON 那包只提供編解碼器，兩者必須成對引用。 -->
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsCfg/proj/Tsinswreng.CsCfg/Tsinswreng.CsCfg.csproj" />
-		<ProjectReference Include="$(MSBuildThisFileDirectory)../../../Tsinswreng.CsCfg/proj/Tsinswreng.CsCfg.Json/Tsinswreng.CsCfg.Json.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsCfg/proj/Tsinswreng.CsCfg/Tsinswreng.CsCfg.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsCfg/proj/Tsinswreng.CsCfg.Json/Tsinswreng.CsCfg.Json.csproj" />
 	</ItemGroup>
 
 	<!-- ── 強類型 Id ──

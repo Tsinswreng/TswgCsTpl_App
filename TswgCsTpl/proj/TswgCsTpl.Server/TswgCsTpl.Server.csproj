@@ -20,7 +20,7 @@
 
 		<!-- PostgreSQL 接入：只有服務端需要，故留在本檔。
 			 （CsSql 本體由 ../../Directory.Build.props 提供，這裡不重複宣告。） -->
-		<ProjectReference Include="../../../../Tsinswreng.CsSql/proj/Tsinswreng.CsSql.Postgres/Tsinswreng.CsSql.Postgres.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsSql/proj/Tsinswreng.CsSql.Postgres/Tsinswreng.CsSql.Postgres.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
