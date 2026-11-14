@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
 	<!-- Browser（WebAssembly）入口層。與其他入口層的差別：
-		 1. SDK 是 Microsoft.NET.Sdk.WebAssembly，TFM 是 net10.0-browser；
+		 1. SDK 是 Microsoft.NET.Sdk.WebAssembly，TFM 是 net11.0-browser；
 		 2. 沒有視窗也沒有 Activity，宿主是瀏覽器（`StartBrowserAppAsync`）；
 		 3. NativeAOT 不適用（WASM 有自己的 AOT 形態），故沿用共用 props 的 PublishAot=false。 -->
 	<PropertyGroup>
-		<TargetFramework>net10.0-browser</TargetFramework>
+		<TargetFramework>net11.0-browser</TargetFramework>
 		<OutputType>Exe</OutputType>
 		<RootNamespace>TswgCsTpl.Browser</RootNamespace>
 		<Nullable>enable</Nullable>

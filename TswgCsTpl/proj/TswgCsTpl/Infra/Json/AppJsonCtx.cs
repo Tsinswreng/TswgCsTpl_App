@@ -60,9 +60,11 @@ public partial class AppJsonCtx : JsonSerializerContext {
 		};
 		// 強類型值（Id 之類）的轉換器由生成器列出，這裡只負責掛上。
 		Opt.Converters.AddRange(MkJsonConverters());
-		// UnixMs 是 i64 的包裝（`I_Value<i64>`）：線上式就是裸數字，不包一層 `{"Value":…}`。
+		// UnixMs 是 i64 的包裝：線上式就是裸數字，不包一層 `{"Value":…}`。
 		// 它不在生成器的掃描範圍（那是本專案的標記接口），故在此顯式登記。
-		Opt.Converters.Add(new JsonConvtrBare<UnixMs, i64>());
+		// 用委託版而不是 JsonConvtrBare：後者要求 UnixMs 實現 I_Value<i64>，
+		// 那會讓 CsTempus 為了序列化而依賴 CsCore；委託版只要求它是 struct。
+		Opt.Converters.Add(new JsonConvtrValue<UnixMs, i64>(x => x.Value, v => new UnixMs(v)));
 		// 守衛：resolver 為 null 時，非 AOT 環境會「看起來正常」（退回反射），
 		// AOT 環境則在第一次序列化才炸。寧可在建構期就炸，也不要留到發佈後。
 		if (Opt.TypeInfoResolver is null) {

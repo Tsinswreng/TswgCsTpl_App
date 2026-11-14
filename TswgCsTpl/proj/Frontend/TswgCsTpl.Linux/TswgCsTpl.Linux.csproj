@@ -3,7 +3,7 @@
 	<!-- Linux 入口層。與 TswgCsTpl.Windows 同構：職責只有「註冊本平臺實現、
 		 建立生命週期、啟動 Avalonia」，界面全部在 TswgCsTpl.Ui。
 
-		 目標框架用可攜的 net10.0 而不是 net10.0-linux：
+		 目標框架用可攜的 net11.0 而不是 net11.0-linux：
 		 本專案沒有調用任何 Linux 專屬的原生 API（X11／Wayland 由 Avalonia 自己處理），
 		 用可攜 TFM 才能在同一份程式碼上直出 linux-x64 與 linux-arm64 兩個發佈產物，
 		 也方便在 Windows 上建置與做編譯期檢查。 -->

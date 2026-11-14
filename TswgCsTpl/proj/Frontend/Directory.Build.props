@@ -12,7 +12,7 @@
 		 放這裡的理由：五個前端程序集（Ui／Windows／Linux／Android／Browser）
 		 的 Avalonia 版本與共用依賴必須完全一致，一處改動全體生效。 -->
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>

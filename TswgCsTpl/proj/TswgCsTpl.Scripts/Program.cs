@@ -10,7 +10,7 @@ public interface ISCtx{
 	/// 模板倉庫根目錄，各命令以此定位 proj/ 下專案。
 	public Pth RootDir{get;set;}
 	/// 目標框架（TFM），與 proj/Directory.Build.props 的 TargetFramework 同步；
-	/// 決定構建/發布輸出目錄名（如 net10.0），升級 TFM 時此處需同步更新。
+	/// 決定構建/發布輸出目錄名（如 net11.0），升級 TFM 時此處需同步更新。
 	public str Tfm{get;set;}
 }
 
@@ -33,7 +33,7 @@ internal static partial class Program{
 		ISCtx Ctx = new SCtx {
 			RootDir = Root,
 			// 與 proj/Directory.Build.props 的 TargetFramework 同步；升級 TFM 時兩處一起改。
-			Tfm = "net10.0",
+			Tfm = "net11.0",
 		};
 
 		if(Args.Length == 0){
