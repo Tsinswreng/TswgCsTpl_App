@@ -2,25 +2,23 @@ using Tsinswreng.CsTreeTest;
 
 namespace TswgCsTpl.Test.Domains.Calculator;
 
-public partial class TestCalculator {
-	public void RegisterTryIntDivide(ITestNode Node) {
-		var register = Node.MkTestFnRegister(
-			typeof(TestCalculator),
-			[typeof(ICalculator)],
-			[nameof(ICalculator.TryIntDivide)],
-			"Divide"
-		);
+[Doc($$"""
+本文件只測 `{{nameof(ICalculator.TryIntDivide)}}` 這一個被測函數，且只有聲明；
+實現見 `TestDivide.Impl.cs`。
+""")]
+public partial class TestCalculator{
+	[Doc("""
+	把本分片的用例掛到測試類的節點上。
+	""")]
+	public partial void RegisterTryIntDivide();
 
-		var R = register.Register;
-		var T = Assert.IsTrue;
-		R("positive", async (o) => {
-			T(Calculator.TryIntDivide(20, 4, out var R));
-			T(R==5);
-			return null;
-		});
-		R("Divide by zero", async (o) => {
-			T(!Calculator.TryIntDivide(20, 0, out var R));
-			return null;
-		});
-	}
+	[Doc("""
+	能整除時返回真，並以商作結果。
+	""")]
+	public partial Task<nil> TryIntDivide_Divisible_ReturnsQuotient(obj? O);
+
+	[Doc("""
+	除數為零時返回假。
+	""")]
+	public partial Task<nil> TryIntDivide_ZeroDivisor_ReturnsFalse(obj? O);
 }
