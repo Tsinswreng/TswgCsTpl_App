@@ -32,6 +32,7 @@ proj/TswgCsTpl.Scripts 是模板附帶的維護腳本項目：
 - `Build`：按目標（`win`／`linux`／`android`／`server`）發布產物，輸出到指定目錄。
 - `ReleaseLocal`：本地完整構建＝版本清單＋源碼包＋各目標產物，不含上傳。
 - `PublishRelease`：把上一條的產物上傳到 GitHub Release，需要 `-Tag`，且要用 `gh`。
+- `RunWin`：啟動 Windows 端桌面 GUI（`dotnet run`，不接受參數）。
 
 用法（在模板根目錄）：
 ```sh
@@ -42,6 +43,7 @@ dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- SrcBundl
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- Build -Target win,server
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- ReleaseLocal
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- PublishRelease -Tag v0.1.0
+dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- RunWin
 ```
 
 在 Scripts 專案內新增命令時：

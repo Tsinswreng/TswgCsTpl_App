@@ -90,6 +90,9 @@ internal static partial class Program{
 			case nameof(PublishRelease):
 				await PublishRelease.Main(Ctx, Ct);
 				break;
+			case nameof(RunWin):
+				await RunWin.Main(Ctx, Ct);
+				break;
 			default:
 				throw new ArgumentException($"Unknown TswgCsTpl script: {Name}.");
 		}
@@ -98,12 +101,13 @@ internal static partial class Program{
 	/// 列出可由 dotnet run -- <entry> 呼叫的腳本名稱。
 	private static void PrintUsage(){
 		Console.Error.WriteLine("Usage: dotnet run --project proj/TswgCsTpl.Scripts -- <entry>");
-		Console.Error.WriteLine("Entries: Test, TestAotWin, GenAppJsonCtx, SrcBundle, Build, ReleaseLocal, PublishRelease");
+		Console.Error.WriteLine("Entries: Test, TestAotWin, GenAppJsonCtx, SrcBundle, Build, ReleaseLocal, PublishRelease, RunWin");
 		Console.Error.WriteLine("GenAppJsonCtx：改過 DTO／實體／強類型 Id 之後跑一次，重寫 Tsinswreng.SrcGen/TswgCsTpl.Gen.g.cs。");
 		Console.Error.WriteLine("SrcBundle：出源碼包與版本清單（轉發 TswgLib 管理腳本）。");
 		Console.Error.WriteLine("Build：按目標發布產物，-Target win,linux,android,server。");
 		Console.Error.WriteLine("ReleaseLocal：本地完整構建＝清單＋源碼包＋各目標產物，不含上傳。");
 		Console.Error.WriteLine("PublishRelease：把本地構建的產物上傳到 GitHub Release，需要 -Tag。");
+		Console.Error.WriteLine("RunWin：啟動 Windows 桌面 GUI。");
 	}
 
 	/// 讓編譯器提供腳本源文件路徑，故腳本不依賴啟動時的當前目錄。
