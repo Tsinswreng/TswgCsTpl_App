@@ -26,6 +26,14 @@ public class SCtx:ISCtx{
 
 /// 模板維護腳本的命令列入口。
 /// 第一個引數選擇具體腳本；腳本本身負責完整的一次性流程。
+///
+/// 本專案（`proj/TswgCsTpl.Scripts`）下的命令一律「一命令一檔」，不拆分 `Xxx.cs` 與 `Xxx.Impl.cs`。
+/// 命令的宣告、`[Doc]` 說明與實現均放在同一個檔案裡。
+///
+/// 理由：這些檔案是開發期維護腳本，不是業務程式碼。拆檔只增加來回跳檔的成本，
+/// 並沒有換來可讀性或可測性。
+///
+/// 其他專案（業務、庫）仍遵守聲明與實現分離。
 internal static partial class Program{
 	/// 將命令列入口分派至具名腳本。
 	internal static async Task Main(str[] Args){

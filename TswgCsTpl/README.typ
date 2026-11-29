@@ -101,7 +101,7 @@ dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- PublishR
 	]
 
 	#H[TswgLib 管理腳本][
-		`TswgLib/manage.csx` 是庫側的通用邏輯，產品側只負責轉發。
+		`TswgLib/TswgLib.csx` 是庫側的通用邏輯，產品側只負責轉發。
 		子命令：
 		+ `Check`：逐個庫倉檢查有沒有遠端分支、未提交改動、未推送的提交。
 		+ `VerInfo --out <檔案>`：只寫 TswgLib 的版本清單。

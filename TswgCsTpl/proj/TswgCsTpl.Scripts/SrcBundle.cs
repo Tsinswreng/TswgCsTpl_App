@@ -1,6 +1,8 @@
 namespace TswgCsTpl.Scripts;
 
 using Tsinswreng.CsCore;
+using Tsinswreng.CsSh;
+using static Tsinswreng.CsSh.ShGlobal;
 
 /// 輸出「產品倉 + TswgLib」的完整源碼包與版本清單。
 ///
@@ -14,6 +16,8 @@ using Tsinswreng.CsCore;
 /// dotnet run --project proj/TswgCsTpl.Scripts -- SrcBundle -Out D:\out
 /// dotnet run --project proj/TswgCsTpl.Scripts -- SrcBundle -SkipCheck
 /// ```
+///
+/// `SrcBundle` 的流程實現；實際打包由 TswgLib 的管理腳本完成。
 [Doc($$"""
 把產品倉與 TswgLib 合成一份源碼包，並在旁寫一份版本清單。
 
@@ -31,5 +35,18 @@ internal static partial class SrcBundle{
 	#Prm[{{nameof(Ctx)}}][腳本上下文；`RootDir` 是產品倉根目錄，也是要打包的倉庫。]
 	#Throw[{{nameof(InvalidOperationException)}}][倉庫有未提交改動或未推送的提交時，除非帶 `-SkipCheck`。]
 	""")]
-	internal static partial Task Main(ISCtx Ctx, CT Ct);
+	internal static async Task Main(ISCtx Ctx, CT Ct){
+		var Opts = ReleaseCommon.ParseOpts(Ctx.Args);
+		// 預設輸出到產品倉的 dist/；那是約定俗成的本地產物目錄，通常已在 .gitignore 裡。
+		var Out = Opts.TryGetValue("Out", out var RawOut) ? (Pth)RawOut : Ctx.RootDir/"dist";
+		var SemVer = Opts.TryGetValue("SemVer", out var RawVer) ? RawVer : ReleaseCommon.SemVer(Ctx);
+		// 檢查是預設行為；要打包一份「帶本地改動」的臨時快照時才關掉。
+		var SkipCheck = Opts.ContainsKey("SkipCheck");
+
+		Echo($"源碼打包：{Ctx.RootDir} → {Out}");
+		if(str.IsNullOrWhiteSpace(SemVer)){
+			Echo("警告：proj/Version.props 裡沒有 ProductSemVer，檔名不含版本號。");
+		}
+		await ReleaseCommon.RunBundle(Ctx, Out, SemVer, SkipCheck, Ct);
+	}
 }

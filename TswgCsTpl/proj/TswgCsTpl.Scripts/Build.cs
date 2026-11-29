@@ -1,6 +1,8 @@
 namespace TswgCsTpl.Scripts;
 
 using Tsinswreng.CsCore;
+using Tsinswreng.CsSh;
+using static Tsinswreng.CsSh.ShGlobal;
 
 /// 按目標發布產物，輸出到指定目錄。
 ///
@@ -15,6 +17,8 @@ using Tsinswreng.CsCore;
 /// dotnet run --project proj/TswgCsTpl.Scripts -- Build -Target win,server
 /// dotnet run --project proj/TswgCsTpl.Scripts -- Build -Target android -Out D:\out
 /// ```
+///
+/// `Build` 的流程實現；目標表與發布細節在 `ReleaseCommon` 裡。
 [Doc($$"""
 逐個目標執行 `dotnet publish`，輸出到 `<Out>/<目標名>/`。
 
@@ -28,5 +32,17 @@ internal static partial class Build{
 	#Prm[{{nameof(Ctx)}}][腳本上下文；`RootDir` 用來定位各專案。]
 	#Throw[{{nameof(ArgumentException)}}][目標名不認識。]
 	""")]
-	internal static partial Task Main(ISCtx Ctx, CT Ct);
+	internal static async Task Main(ISCtx Ctx, CT Ct){
+		var Opts = ReleaseCommon.ParseOpts(Ctx.Args);
+		var RawTargets = Opts.TryGetValue("Target", out var T) ? T : "";
+		var Targets = ReleaseCommon.SplitTargets(RawTargets);
+		if(Targets.Count == 0){
+			Targets = ReleaseCommon.DefaultTargets();
+		}
+		var Out = Opts.TryGetValue("Out", out var RawOut) ? (Pth)RawOut : Ctx.RootDir/"dist/artifacts";
+		var Configuration = Opts.TryGetValue("Configuration", out var C) ? C : "Release";
+
+		Echo($"發布目標：{string.Join(", ", Targets)} → {Out}");
+		await ReleaseCommon.RunPublish(Ctx, Targets, Out, Configuration, Ct);
+	}
 }

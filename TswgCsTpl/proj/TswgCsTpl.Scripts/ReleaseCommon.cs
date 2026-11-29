@@ -18,7 +18,8 @@ internal static class ReleaseCommon{
 	public const str TswgLibsPropsRelPath = "proj/TswgLibs.props";
 
 	/// TswgLib 管理腳本的檔名；它位於 TswgLib 目錄下。
-	public const str TswgManageScriptName = "manage.csx";
+	/// 腳本已改名，常數名也跟著對齊，避免看名字還以為是舊檔。
+	public const str TswgLibScriptName = "TswgLib.csx";
 
 	/// 解析 `--名 值` 與 `-名 值` 兩種寫法；未知參數直接報錯，避免以為傳了其實沒生效。
 	public static Dictionary<str, str> ParseOpts(IList<str> Args){
@@ -97,7 +98,7 @@ internal static class ReleaseCommon{
 	public static async Task RunBundle(
 		ISCtx Ctx, Pth Out, str SemVer, bool SkipCheck, CT Ct
 	){
-		var Script = TswgLibDir(Ctx)/TswgManageScriptName;
+		var Script = TswgLibDir(Ctx)/TswgLibScriptName;
 		if(!File.Exists(Script.ToString())){
 			throw new FileNotFoundException($"找不到 TswgLib 管理腳本：{Script}", Script.ToString());
 		}
