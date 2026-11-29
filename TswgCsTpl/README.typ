@@ -57,8 +57,9 @@ dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- PublishR
 	發版相關的設計與取捨見 `_Note/_Doc/VerCtrl.typ`；本節只說怎麼用。
 
 	#H[兩套版本][
-		+ *版本定位*：每個倉庫都記「遠端位址、分支、提交（可選標籤）、建置時刻」。
-		這是「這次用了哪份代碼」的答案，由發版腳本自動寫進 `manifest.json`。
+		+ *版本定位*：每個倉庫都記「遠端位址、分支、提交（可選標籤）、是否 Dirty」；
+		清單根目錄另記一次生成時刻。這是「這次用了哪份代碼」的答案，
+		由發版腳本自動寫進 `manifest.json`。
 		+ *產品語義版本*：`proj/Version.props` 的 `ProductSemVer`，例如 `0.1.0`。
 		這是給人看的發布名，由人改。
 
@@ -66,18 +67,26 @@ dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- PublishR
 	]
 
 	#H[清單格式][
-		清單的 `TswgLib` 段以 `TswgLib/` 下的目錄名為鍵，每一筆：
+		清單根目錄的 `GeneratedAt` 是生成這份清單的時刻，只寫一次。
+		`TswgLib` 段以 `TswgLib/` 下的目錄名為鍵，每一筆：
 		```json
-		"CsErr": {
-		  "GitUrl": "https://github.com/Tsinswreng/CsErr",
-		  "Branch": "master",
-		  "Commit": "a1b2c3d...",
-		  "Packages": ["Tsinswreng.CsErr", "Tsinswreng.CsErr.Results"],
-		  "BuildAt": "2026-11-26T23:23:26.515+08:00"
+		{
+		  "GeneratedAt": "2026-11-26T23:23:26.515+08:00",
+		  "TswgLib": {
+		    "CsErr": {
+		      "GitUrl": "https://github.com/Tsinswreng/CsErr",
+		      "Branch": "master",
+		      "Commit": "a1b2c3d...",
+		      "Dirty": true,
+		      "Packages": ["Tsinswreng.CsErr", "Tsinswreng.CsErr.Results"]
+		    }
+		  }
 		}
 		```
-		產品自己的那一筆放在 `Product` 段，多一個 `SemVer`。
-		`BuildAt` 一律帶時區；零時區寫 `Z`。
+		產品自己的那一筆放在 `Product` 段，多一個 `SemVer`，也有 `Dirty`。
+		`GeneratedAt` 一律帶時區；零時區寫 `Z`。
+		`Dirty` 是布林值，只在 true 時出現；乾淨的條目沒有這個鍵。
+		`Dirty` 以本地已知的遠端引用為準，生成前若要精確，先自行 fetch。
 	]
 
 	#H[怎麼發一版][
@@ -103,11 +112,14 @@ dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- PublishR
 	#H[TswgLib 管理腳本][
 		`TswgLib/TswgLib.csx` 是庫側的通用邏輯，產品側只負責轉發。
 		子命令：
-		+ `Check`：逐個庫倉檢查有沒有遠端分支、未提交改動、未推送的提交。
-		+ `VerInfo --out <檔案>`：只寫 TswgLib 的版本清單。
-		+ `Archive --out <目錄>`：輸出 TswgLib 的源碼文件夾（不壓縮）。
-		+ `Bundle --product <產品根> --out <目錄> [--semver x.y.z] [--skip-check]`：
+		+ `check`：逐個庫倉檢查有沒有遠端分支、未提交改動、未推送的提交。
+		+ `ver-info [--out <檔案>]`：只寫 TswgLib 的版本清單；不給 `--out` 時印到 stdout。
+		+ `archive --out <目錄>`：輸出 TswgLib 的源碼文件夾（不壓縮）。
+		+ `bundle --product <產品根> --out <目錄> [--semver x.y.z] [--skip-check]`：
 		合成帶產品代碼的完整 tar.gz 與清單。
+		+ `submod pull [--dry-run] [--stage]`：補 `.gitmodules`、初始化缺的倉庫、pull 既有倉庫。
+		+ `submod add <目錄> [--dry-run] [--no-stage] [--allow-unpushed]`：
+		把 TswgLib 第一層既有的 git 倉庫註冊成子模塊。
 	]
 ]
 

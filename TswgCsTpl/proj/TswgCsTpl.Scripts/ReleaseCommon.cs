@@ -103,7 +103,7 @@ internal static class ReleaseCommon{
 			throw new FileNotFoundException($"找不到 TswgLib 管理腳本：{Script}", Script.ToString());
 		}
 		var Args = new List<str>{
-			Script.ToString(), "--", "Bundle",
+			Script.ToString(), "bundle",
 			"--product", FullPath(Ctx.RootDir).ToString(),
 			"--out", FullPath(Out).ToString(),
 		};
