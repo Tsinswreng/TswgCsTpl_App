@@ -12,12 +12,16 @@ public interface ISCtx{
 	/// 目標框架（TFM），與 proj/Directory.Build.props 的 TargetFramework 同步；
 	/// 決定構建/發布輸出目錄名（如 net11.0），升級 TFM 時此處需同步更新。
 	public str Tfm{get;set;}
+	/// 命令名之後的其餘引數；各命令自行解析，dispatcher 不解釋。
+	public IList<str> Args{get;set;}
 }
 
 public class SCtx:ISCtx{
 	public Pth RootDir{get;set;}
 	/// 默認空串，dispatcher 建立時必定覆蓋，故不允許為 null。
 	public str Tfm{get;set;} = "";
+	/// 預設空清單，dispatcher 建立時必定覆蓋。
+	public IList<str> Args{get;set;} = [];
 }
 
 /// 模板維護腳本的命令列入口。
@@ -34,6 +38,8 @@ internal static partial class Program{
 			RootDir = Root,
 			// 與 proj/Directory.Build.props 的 TargetFramework 同步；升級 TFM 時兩處一起改。
 			Tfm = "net11.0",
+			// 首個引數是命令名，其餘交給命令自己解析。
+			Args = Args.Skip(1).ToList(),
 		};
 
 		if(Args.Length == 0){
@@ -42,7 +48,19 @@ internal static partial class Program{
 		}
 
 		// step 2: 依首個引數分派；新命令在此與 PrintUsage 各加一行。
-		switch(Args[0]){
+		try{
+			await Dispatch(Ctx, Ct, Args[0]);
+		}catch(Exception Ex){
+			// 發版類命令的失敗多數是「哪個倉庫髒了」這種已知情況，
+			// 直接把訊息印出來即可；堆疊留給偵錯，不佔畫面。
+			Console.Error.WriteLine(Ex.Message);
+			Environment.ExitCode = 1;
+		}
+	}
+
+	/// 依命令名分派；與 Main 分開，讓 Main 只負責建立上下文與錯誤顯示。
+	private static async Task Dispatch(ISCtx Ctx, CT Ct, str Name){
+		switch(Name){
 			case nameof(Test):
 				await Test.Main(Ctx, Ct);
 				break;
@@ -52,16 +70,32 @@ internal static partial class Program{
 			case nameof(GenAppJsonCtx):
 				await GenAppJsonCtx.Main(Ctx, Ct);
 				break;
+			case nameof(SrcBundle):
+				await SrcBundle.Main(Ctx, Ct);
+				break;
+			case nameof(Build):
+				await Build.Main(Ctx, Ct);
+				break;
+			case nameof(ReleaseLocal):
+				await ReleaseLocal.Main(Ctx, Ct);
+				break;
+			case nameof(PublishRelease):
+				await PublishRelease.Main(Ctx, Ct);
+				break;
 			default:
-				throw new ArgumentException($"Unknown TswgCsTpl script: {Args[0]}.", nameof(Args));
+				throw new ArgumentException($"Unknown TswgCsTpl script: {Name}.");
 		}
 	}
 
 	/// 列出可由 dotnet run -- <entry> 呼叫的腳本名稱。
 	private static void PrintUsage(){
 		Console.Error.WriteLine("Usage: dotnet run --project proj/TswgCsTpl.Scripts -- <entry>");
-		Console.Error.WriteLine("Entries: Test, TestAotWin, GenAppJsonCtx");
+		Console.Error.WriteLine("Entries: Test, TestAotWin, GenAppJsonCtx, SrcBundle, Build, ReleaseLocal, PublishRelease");
 		Console.Error.WriteLine("GenAppJsonCtx：改過 DTO／實體／強類型 Id 之後跑一次，重寫 Tsinswreng.SrcGen/TswgCsTpl.Gen.g.cs。");
+		Console.Error.WriteLine("SrcBundle：出源碼包與版本清單（轉發 TswgLib 管理腳本）。");
+		Console.Error.WriteLine("Build：按目標發布產物，-Target win,linux,android,server。");
+		Console.Error.WriteLine("ReleaseLocal：本地完整構建＝清單＋源碼包＋各目標產物，不含上傳。");
+		Console.Error.WriteLine("PublishRelease：把本地構建的產物上傳到 GitHub Release，需要 -Tag。");
 	}
 
 	/// 讓編譯器提供腳本源文件路徑，故腳本不依賴啟動時的當前目錄。

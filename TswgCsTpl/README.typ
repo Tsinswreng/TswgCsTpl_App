@@ -28,12 +28,20 @@ proj/TswgCsTpl.Scripts 是模板附帶的維護腳本項目：
 - `GenAppJsonCtx`：掃描 `IAppSerializable` 的實現者，重寫
   `proj/TswgCsTpl/Tsinswreng.SrcGen/TswgCsTpl.Gen.g.cs`（見「JSON 序列化與源碼生成」章）。
   改了 DTO／實體／強類型 Id 之後手動跑一次。
+- `SrcBundle`：出「產品倉 + TswgLib」的源碼包（tar.gz）與版本清單（見「發版」章）。
+- `Build`：按目標（`win`／`linux`／`android`／`server`）發布產物，輸出到指定目錄。
+- `ReleaseLocal`：本地完整構建＝版本清單＋源碼包＋各目標產物，不含上傳。
+- `PublishRelease`：把上一條的產物上傳到 GitHub Release，需要 `-Tag`，且要用 `gh`。
 
 用法（在模板根目錄）：
 ```sh
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- Test
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- TestAotWin
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- GenAppJsonCtx
+dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- SrcBundle
+dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- Build -Target win,server
+dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- ReleaseLocal
+dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- PublishRelease -Tag v0.1.0
 ```
 
 在 Scripts 專案內新增命令時：
@@ -42,6 +50,65 @@ dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- GenAppJs
 - 在 `Program.cs` 的 switch 與 PrintUsage 中加入分派
 
 
+]
+
+
+#H[發版][
+	發版相關的設計與取捨見 `_Note/_Doc/VerCtrl.typ`；本節只說怎麼用。
+
+	#H[兩套版本][
+		+ *版本定位*：每個倉庫都記「遠端位址、分支、提交（可選標籤）、建置時刻」。
+		這是「這次用了哪份代碼」的答案，由發版腳本自動寫進 `manifest.json`。
+		+ *產品語義版本*：`proj/Version.props` 的 `ProductSemVer`，例如 `0.1.0`。
+		這是給人看的發布名，由人改。
+
+		兩者分開：語義版本不變時，程式碼或庫也可以變；重建時以清單裡的提交為準。
+	]
+
+	#H[清單格式][
+		清單的 `TswgLib` 段以 `TswgLib/` 下的目錄名為鍵，每一筆：
+		```json
+		"CsErr": {
+		  "GitUrl": "https://github.com/Tsinswreng/CsErr",
+		  "Branch": "master",
+		  "Commit": "a1b2c3d...",
+		  "Packages": ["Tsinswreng.CsErr", "Tsinswreng.CsErr.Results"],
+		  "BuildAt": "2026-11-26T23:23:26.515+08:00"
+		}
+		```
+		產品自己的那一筆放在 `Product` 段，多一個 `SemVer`。
+		`BuildAt` 一律帶時區；零時區寫 `Z`。
+	]
+
+	#H[怎麼發一版][
+		+ 改 `proj/Version.props` 的 `ProductSemVer`，提交。
+		+ 確認產品倉與 `TswgLib` 下的庫倉都沒有未提交改動、且提交已推到遠端。
+		這一步 `ReleaseLocal` 會檢查，不通過就停。
+		+ 跑 `ReleaseLocal`：出清單、源碼包、各目標產物，全部落在 `dist/`。
+		+ 跑 `PublishRelease -Tag v0.1.0`：上傳到 GitHub Release。
+		想先看命令長什麼樣就加 `-DryRun`。
+	]
+
+	#H[源碼包裡是什麼][
+		`SrcBundle` 產出 `<產品名>-<語義版本>-src.tar.gz`，解開後：
+		```
+		<產品名>/
+		TswgLib/<庫目錄>/
+		manifest.json
+		```
+		只有被 git 追蹤的文件，沒有任何 `.git`。
+		重建時照着 `manifest.json` 逐倉切到指定提交即可。
+	]
+
+	#H[TswgLib 管理腳本][
+		`TswgLib/manage.csx` 是庫側的通用邏輯，產品側只負責轉發。
+		子命令：
+		+ `Check`：逐個庫倉檢查有沒有遠端分支、未提交改動、未推送的提交。
+		+ `VerInfo --out <檔案>`：只寫 TswgLib 的版本清單。
+		+ `Archive --out <目錄>`：輸出 TswgLib 的源碼文件夾（不壓縮）。
+		+ `Bundle --product <產品根> --out <目錄> [--semver x.y.z] [--skip-check]`：
+		合成帶產品代碼的完整 tar.gz 與清單。
+	]
 ]
 
 
