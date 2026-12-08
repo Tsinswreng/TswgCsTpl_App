@@ -10,5 +10,12 @@
 		<RootNamespace>TswgCsTpl</RootNamespace>
 	</PropertyGroup>
 
+	<ItemGroup>
+		<!-- 版本清單由 StampBuildInfo 寫出，建置時原樣嵌進組件；執行期靠資源名讀取，
+			 故不依賴檔案系統、也不怕複製到別的位置。
+			 LogicalName 固定成 manifest.json，換組件名或搬專案都不會對不上。 -->
+		<EmbeddedResource Include="..\manifest.json" LogicalName="manifest.json" />
+	</ItemGroup>
+
 </Project>
 

@@ -16,7 +16,7 @@
 		<SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
 		<ApplicationId>com.tsinswreng.TswgCsTpl</ApplicationId>
 		<ApplicationVersion>1</ApplicationVersion>
-		<ApplicationDisplayVersion>0.0.1</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
 		<AndroidPackageFormat>apk</AndroidPackageFormat>
 		<AcceptAndroidSDKLicenses>true</AcceptAndroidSDKLicenses>
 

@@ -3,7 +3,6 @@ namespace TswgCsTpl.Android;
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCore;
 using TswgCsTpl.Infra;
-using TswgCsTpl.Infra.Cfg;
 using TswgCsTpl.Infra.Log;
 
 [Doc($$"""
@@ -20,21 +19,16 @@ public static class DiAndroid {
 		// 1: 儲存區根目錄。Context 由 Application 建構子交給了 ExternalFilesBaseDirMgr。
 		z.AddSingleton<I_GetBaseDir>(ExternalFilesBaseDirMgr.Inst);
 
-		// 2: 客戶端配置（雙源）。必須排在 SetupUi 之前——
-		//    UI 的默認語言與服務端位址都是從配置讀的。
-		//    配置檔落在外部私有目錄，卸載即清，故首次啟動必然是空檔案。
-		AppCfg.Inst.Setup(ExternalFilesBaseDirMgr.Inst);
-
-		// 3: 日誌出口：logcat。tag 用全名寫出，避免與 Android 的命名空間混淆。
+		// 2: 日誌出口：logcat。tag 用全名寫出，避免與 Android 的命名空間混淆。
 		z.AddAppLog(new AndroidLogger(TswgCsTpl.Ui.App.AppName));
 
-		// 3.5: i18n 來源。語言包落在外部私有目錄下的 Languages，
+		// 2.5: i18n 來源。語言包落在外部私有目錄下的 Languages，
 		//      與配置檔同一個根，卸載即清。必須早於 SetupUi。
 		TswgCsTpl.Infra.I18n.AppI18n.Setup(
 			new TswgCsTpl.Infra.I18n.DirLangPackSrc(ExternalFilesBaseDirMgr.Inst)
 		);
 
-		// 4: 共用的 UI 層（內部會先接上共享層的 SetupCore）。
+		// 3: 共用的 UI 層（內部會先接上共享層的 SetupCore）。
 		TswgCsTpl.Ui.DiUi.SetupUi(z);
 
 		return z;

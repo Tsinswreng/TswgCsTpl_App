@@ -78,17 +78,14 @@ internal static partial class Program{
 			case nameof(GenAppJsonCtx):
 				await GenAppJsonCtx.Main(Ctx, Ct);
 				break;
-			case nameof(SrcBundle):
-				await SrcBundle.Main(Ctx, Ct);
+			case nameof(StampBuildInfo):
+				await StampBuildInfo.Main(Ctx, Ct);
 				break;
-			case nameof(Build):
-				await Build.Main(Ctx, Ct);
+			case nameof(Pack):
+				await Pack.Main(Ctx, Ct);
 				break;
-			case nameof(ReleaseLocal):
-				await ReleaseLocal.Main(Ctx, Ct);
-				break;
-			case nameof(PublishRelease):
-				await PublishRelease.Main(Ctx, Ct);
+			case nameof(Upload):
+				await Upload.Main(Ctx, Ct);
 				break;
 			case nameof(RunWin):
 				await RunWin.Main(Ctx, Ct);
@@ -101,12 +98,11 @@ internal static partial class Program{
 	/// 列出可由 dotnet run -- <entry> 呼叫的腳本名稱。
 	private static void PrintUsage(){
 		Console.Error.WriteLine("Usage: dotnet run --project proj/TswgCsTpl.Scripts -- <entry>");
-		Console.Error.WriteLine("Entries: Test, TestAotWin, GenAppJsonCtx, SrcBundle, Build, ReleaseLocal, PublishRelease, RunWin");
+		Console.Error.WriteLine("Entries: Test, TestAotWin, GenAppJsonCtx, StampBuildInfo, Pack, Upload, RunWin");
 		Console.Error.WriteLine("GenAppJsonCtx：改過 DTO／實體／強類型 Id 之後跑一次，重寫 Tsinswreng.SrcGen/TswgCsTpl.Gen.g.cs。");
-		Console.Error.WriteLine("SrcBundle：出源碼包與版本清單（轉發 TswgLib 管理腳本）。");
-		Console.Error.WriteLine("Build：按目標發布產物，-Target win,linux,android,server。");
-		Console.Error.WriteLine("ReleaseLocal：本地完整構建＝清單＋源碼包＋各目標產物，不含上傳。");
-		Console.Error.WriteLine("PublishRelease：把本地構建的產物上傳到 GitHub Release，需要 -Tag。");
+		Console.Error.WriteLine("StampBuildInfo [--sem-ver <版本>]：寫出 proj/manifest.json（版本、序號、提交、分支、生成時刻），並同步 Android 的 versionCode／versionName。");
+		Console.Error.WriteLine("Pack [目標...]：本地建置並把產物集中到 dist/<序號>-<版本>/，不上傳。目標可給 win、linux、android；不給就只出源碼包。");
+		Console.Error.WriteLine("Upload：讀 dist 目錄裡的 release.json 並上傳到 GitHub Release；--dry-run 只印命令。");
 		Console.Error.WriteLine("RunWin：啟動 Windows 桌面 GUI。");
 	}
 

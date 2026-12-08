@@ -3,14 +3,16 @@ namespace TswgCsTpl.Infra.Cfg;
 using Tsinswreng.CsCore;
 using Tsinswreng.CsCfg;
 using Tsinswreng.CsCfg.Json;
+using Tsinswreng.CsCfg.Jsonr;
 
 [Doc($$"""
 本應用的客戶端配置門面。
 
-*雙源*: 兩份 JSON 配置檔疊在一起, 只讀那份在前——
+*雙源*: 兩份配置檔疊在一起, 只讀那份在前——
 
-1. `App.jsonc`(出廠): 開發者手寫, 只讀。可以不存在, 不存在就是空源。
-2. `App.Rw.jsonc`(日常): GUI 保存的那份, 唯一可寫源。首次啟動時自動建立成空檔案。
+1. 出廠那份: 由啟動參數 `--cfg <路徑>` 指定; 沒給時用應用儲存區下的 `App.json`。
+   開發者手寫, 只讀。內容是 jsonr，副檔名仍是 `.json`。可以不存在, 不存在就是空源。
+2. 日常那份: GUI 保存的那份, 唯一可寫源。位置由出廠配置的引導鍵決定。
 
 *為何要分兩份*: 手寫那份要能放註釋、要能原樣留在版本庫裡; 而程序存檔是整份重寫,
 註釋與排版一定保不住。兩件事放同一份檔案裡必然互相破壞, 所以分開。
@@ -38,8 +40,8 @@ public partial class AppCfg : LayeredCfgAccessor{
 	[Doc("全局唯一實例。宿主的 `DiXxx` 在建容器之前呼叫 Setup，之後人人取這一個。")]
 	public static AppCfg Inst { get; } = new();
 
-	[Doc("開發者手寫的出廠配置檔名，位於應用儲存區下。可以不存在。")]
-	public const str RoCfgFileName = "App.jsonc";
+	[Doc("開發者手寫的出廠配置檔名，位於應用儲存區下。可以不存在。內容是 jsonr，副檔名仍是 `.json`。")]
+	public const str RoCfgFileName = "App.json";
 
 	[Doc("出廠那份源的技術標識; 設定頁據此顯示「這一項由誰提供」。")]
 	public const str RoSrcName = "file";
@@ -79,5 +81,20 @@ public partial class AppCfg : LayeredCfgAccessor{
 	#Prm[{{nameof(BaseDir)}}][應用儲存區根目錄；桌面是執行檔目錄，Android 是外部私有目錄。]
 	#Throw[{{nameof(IOException)}}][檔案開不起來時；那屬於部署錯誤，不靜默降級。]
 	""")]
-	public partial void Setup(I_GetBaseDir BaseDir);
+	public partial void Setup(I_GetBaseDir BaseDir, str? RoCfgPath = null);
+
+	[Doc($$"""
+	從命令列參數取出 `--cfg <路徑>`。
+	*兩種寫法都認*：`--cfg a/b.json` 與 `--cfg=a/b.json`。
+	沒給就回 null，由 {{nameof(Setup)}} 退回應用儲存區下的默認檔名。
+	#Prm[{{nameof(Args)}}][命令列參數，不含程式本身的路徑。]
+	#Throw[{{nameof(ArgumentException)}}][`--cfg` 後面沒有值時。]
+	""")]
+	public static partial str? ParseRoCfgPath(IList<str> Args);
+
+	[Doc("開一份只讀源，並把 jsonr 的語法錯誤換成含檔名與行列的訊息。")]
+	private static partial JsonrFileCfgReader OpenReader(str Path);
+
+	[Doc("開一份可寫源；錯誤處置同 OpenReader。")]
+	private static partial JsonrFileCfgAccessor OpenAccessor(str Path);
 }

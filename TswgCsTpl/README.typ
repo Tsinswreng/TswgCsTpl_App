@@ -4,7 +4,7 @@
 #H[模板用法][
 
 ```sh
-dotnet script Init.csx <NewProjectName>
+PLACEHOLDER
 ```
 
 Init.csx 會一次完成：
@@ -28,10 +28,9 @@ proj/TswgCsTpl.Scripts 是模板附帶的維護腳本項目：
 - `GenAppJsonCtx`：掃描 `IAppSerializable` 的實現者，重寫
   `proj/TswgCsTpl/Tsinswreng.SrcGen/TswgCsTpl.Gen.g.cs`（見「JSON 序列化與源碼生成」章）。
   改了 DTO／實體／強類型 Id 之後手動跑一次。
-- `SrcBundle`：出「產品倉 + TswgLib」的源碼包（tar.gz）與版本清單（見「發版」章）。
-- `Build`：按目標（`win`／`linux`／`android`／`server`）發布產物，輸出到指定目錄。
-- `ReleaseLocal`：本地完整構建＝版本清單＋源碼包＋各目標產物，不含上傳。
-- `PublishRelease`：把上一條的產物上傳到 GitHub Release，需要 `-Tag`，且要用 `gh`。
+- `StampBuildInfo [--sem-ver <版本>]`：寫出 `proj/manifest.json`（版本、序號、提交、分支、生成時刻），並同步 Android 的 versionCode／versionName。
+- `Pack [目標...]`：本地建置並把產物集中到 `dist/<序號>-<版本>/`，不上傳；目標可給 `win`、`linux`、`android`，不給就只出源碼包。
+- `Upload`：讀 `dist` 目錄裡的 `release.json` 並上傳到 GitHub Release；`--dry-run` 只印命令。
 - `RunWin`：啟動 Windows 端桌面 GUI（`dotnet run`，不接受參數）。
 
 用法（在模板根目錄）：
@@ -39,85 +38,95 @@ proj/TswgCsTpl.Scripts 是模板附帶的維護腳本項目：
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- Test
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- TestAotWin
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- GenAppJsonCtx
-dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- SrcBundle
-dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- Build -Target win,server
-dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- ReleaseLocal
-dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- PublishRelease -Tag v0.1.0
+dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- StampBuildInfo --sem-ver 0.1.1
+dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- Pack win
+dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- Upload --dry-run
 dotnet run --project proj/TswgCsTpl.Scripts/TswgCsTpl.Scripts.csproj -- RunWin
 ```
 
 在 Scripts 專案內新增命令時：
 
-- 新增 `Xxx.cs`（partial class + `partial Task Main(ISCtx Ctx, CT Ct)` 聲明）與 `Xxx.Impl.cs`（實現）
+- 新增 `Xxx.cs`（一命令一檔，宣告與實現不分離）
 - 在 `Program.cs` 的 switch 與 PrintUsage 中加入分派
 
 
 ]
 
-
 #H[發版][
 	發版相關的設計與取捨見 `_Note/_Doc/VerCtrl.typ`；本節只說怎麼用。
 
-	#H[兩套版本][
-		+ *版本定位*：每個倉庫都記「遠端位址、分支、提交（可選標籤）、是否 Dirty」；
-		清單根目錄另記一次生成時刻。這是「這次用了哪份代碼」的答案，
-		由發版腳本自動寫進 `manifest.json`。
-		+ *產品語義版本*：`proj/Version.props` 的 `ProductSemVer`，例如 `0.1.0`。
-		這是給人看的發布名，由人改。
 
-		兩者分開：語義版本不變時，程式碼或庫也可以變；重建時以清單裡的提交為準。
+
+	#H[兩個概念][
+		+ *版本定位*：`proj/manifest.json` 記這一版從哪來——遠端位址、分支、提交、提交時刻、是否 Dirty，
+		外加生成時刻。清單進版控，建置時以嵌入資源編進程式，執行期讀得到。
+		+ *產品語義版本*：清單裡的 `SemVer`，例如 `0.1.0`，由人指定。
+		另有 `VerSeq`：從 1 起、只在語義版本變更時加一，供 Android 的 `versionCode` 用。
+
+		兩者分開：語義版本不變時程式碼也可以變；重建時以清單裡的提交為準。
 	]
 
 	#H[清單格式][
-		清單根目錄的 `GeneratedAt` 是生成這份清單的時刻，只寫一次。
-		`TswgLib` 段以 `TswgLib/` 下的目錄名為鍵，每一筆：
+		根目錄只有兩段：`GeneratedAt` 與 `Product`。
 		```json
 		{
-		  "GeneratedAt": "2026-11-26T23:23:26.515+08:00",
-		  "TswgLib": {
-		    "CsErr": {
-		      "GitUrl": "https://github.com/Tsinswreng/CsErr",
-		      "Branch": "master",
-		      "Commit": "a1b2c3d...",
-		      "Dirty": true,
-		      "Packages": ["Tsinswreng.CsErr", "Tsinswreng.CsErr.Results"]
-		    }
+		  "GeneratedAt": "2026-12-08T20:58:32+08:00",
+		  "Product": {
+		    "SemVer": "0.1.0",
+		    "VerSeq": 1,
+		    "GitUrl": "https://github.com/Tsinswreng/TswgCsTpl_App",
+		    "Branch": "master",
+		    "Commit": "de8b6ca...",
+		    "CommittedAt": "2026-11-29T20:31:55+08:00"
 		  }
 		}
 		```
-		產品自己的那一筆放在 `Product` 段，多一個 `SemVer`，也有 `Dirty`。
-		`GeneratedAt` 一律帶時區；零時區寫 `Z`。
-		`Dirty` 是布林值，只在 true 時出現；乾淨的條目沒有這個鍵。
-		`Dirty` 以本地已知的遠端引用為準，生成前若要精確，先自行 fetch。
+		`Tag` 與 `Dirty` 只在有值時出現；`Dirty` 為真表示「無法只靠提交還原這一版」。
+		`GeneratedAt` 一律帶時區；零時區寫 `Z`；沒有毫秒時不補 `.000`。
 	]
 
 	#H[怎麼發一版][
-		+ 改 `proj/Version.props` 的 `ProductSemVer`，提交。
-		+ 確認產品倉與 `TswgLib` 下的庫倉都沒有未提交改動、且提交已推到遠端。
-		這一步 `ReleaseLocal` 會檢查，不通過就停。
-		+ 跑 `ReleaseLocal`：出清單、源碼包、各目標產物，全部落在 `dist/`。
-		+ 跑 `PublishRelease -Tag v0.1.0`：上傳到 GitHub Release。
-		想先看命令長什麼樣就加 `-DryRun`。
+		+ 定版本：`StampBuildInfo --sem-ver 0.1.1`。
+		它寫清單，並把 Android 的 `ApplicationVersion`（序號）與 `ApplicationDisplayVersion`（語義版本）一起改掉。
+		+ 提交並推送這些改動。
+		+ 再跑一次 `StampBuildInfo`（不帶參數）：這次清單記下剛推送的提交，`Dirty` 應為假。
+		+ 再提交一次清單。清單記的提交會比含清單的提交早一個，這是預期的。
+		+ 跑 `Pack win android`：產物集中在 `dist/<序號>-<版本>/`。
+		+ 跑 `Upload --dry-run` 看命令，確認後去掉 `--dry-run` 上傳。
+	]
+
+	#H[產物目錄][
+		```
+		dist/0001-0.1.0/
+		  <產品名>-0001-0.1.0-win-x64.tar.gz
+		  <產品名>-0001-0.1.0-android.apk
+		  <產品名>-0001-0.1.0-src.tar.gz
+		  manifest.json
+		  release.json
+		```
+		源碼包不分目標，每次都出；目標參數只決定要不要建那幾個平臺的包。
+		沒有指定目標就只出源碼包與清單。
 	]
 
 	#H[源碼包裡是什麼][
-		`SrcBundle` 產出 `<產品名>-<語義版本>-src.tar.gz`，解開後：
+		解開後：
 		```
 		<產品名>/
+		manifest.json          產品自己的版本清單（原封不動）
 		TswgLib/<庫目錄>/
-		manifest.json
+		TswgLib/manifest.json  重建清單（各倉的提交）
 		```
 		只有被 git 追蹤的文件，沒有任何 `.git`。
-		重建時照着 `manifest.json` 逐倉切到指定提交即可。
+		重建時照着 `TswgLib/manifest.json` 逐倉切到指定提交即可；版本號看包根那份。
 	]
 
 	#H[TswgLib 管理腳本][
-		`TswgLib/TswgLib.csx` 是庫側的通用邏輯，產品側只負責轉發。
+		位置由 `proj/TswgLibs.props` 的 `TswgLibsDir` 決定，不在本倉庫裡；產品側只負責轉發。
 		子命令：
 		+ `check`：逐個庫倉檢查有沒有遠端分支、未提交改動、未推送的提交。
 		+ `ver-info [--out <檔案>]`：只寫 TswgLib 的版本清單；不給 `--out` 時印到 stdout。
 		+ `archive --out <目錄>`：輸出 TswgLib 的源碼文件夾（不壓縮）。
-		+ `bundle --product <產品根> --out <目錄> [--semver x.y.z] [--skip-check]`：
+		+ `bundle --product <產品根> --out <目錄> [--product-manifest <檔案>] [--skip-check]`：
 		合成帶產品代碼的完整 tar.gz 與清單。
 		+ `submod pull [--dry-run] [--stage]`：補 `.gitmodules`、初始化缺的倉庫、pull 既有倉庫。
 		+ `submod add <目錄> [--dry-run] [--no-stage] [--allow-unpushed]`：
@@ -202,6 +211,47 @@ public static class DiUi{
 	共用基礎依賴（CsSql／CsKeyNode／CsErr／CsI18n／CsRefl／CsU128Id）與強類型 Id 的
 	源生成器、模板, 一律寫在 `proj/Directory.Build.props`, 各 csproj 不再重複聲明。
 ]
+
+#H[配置][
+	客戶端配置是兩份檔案疊起來的：只讀一份在前，可寫一份在後。
+	同一個鍵兩邊都有時，只讀那份贏。
+
+	#H[只讀配置][
+		由啟動參數指定：
+
+		```sh
+		TswgCsTpl.Windows.exe --cfg D:/cfg/app.json
+		```
+
+		沒給 `--cfg` 時，用應用儲存區下的 `App.json`。
+		顯式給了路徑但檔案不存在，啟動直接失敗；那通常是把路徑打錯了，不該靜默變成空配置。
+
+		檔案內容是 jsonr，副檔名仍是 `.json`。
+		所以可以寫 `//` 註釋，也可以把多行文本寫成 raw string 而不必轉義。
+	]
+
+	#H[可寫配置][
+		位置由只讀配置裡的 `RwCfgPath` 決定，預設是 `App.Rw.json`。
+		相對路徑以應用儲存區為基準；絕對路徑照用。
+
+		```json
+		{
+		  // 相對應用儲存區
+		  "RwCfgPath": "App.Rw.json",
+		  "Lang": "zh-Hant"
+		}
+		```
+
+		程式保存配置時只寫這一份，不會動只讀那份；
+		寫出時會把 JSON 轉回 jsonr，多行文本仍然不需要轉義。
+	]
+
+	#H[啟動參數][
+		桌面兩頭（Windows、Linux）認 `--cfg <路徑>` 與 `--cfg=<路徑>` 兩種寫法。
+		Android 沒有命令列，走預設位置；Browser 沒有檔案系統。
+	]
+]
+
 
 #H[異常與標籤約定][
 	用 `Tsinswreng.CsErr`庫。

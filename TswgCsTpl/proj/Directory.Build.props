@@ -50,6 +50,8 @@
 		<ProjectReference Include="$(TswgLibsDir)CsErr/proj/Tsinswreng.CsErr.Results/Tsinswreng.CsErr.Results.csproj" />
 		<!-- JSON 序列化門面（IJsonSerializer）與強類型值轉換器（JsonConvtr）。 -->
 		<ProjectReference Include="$(TswgLibsDir)CsJson/proj/Tsinswreng.CsJson/Tsinswreng.CsJson.csproj" />
+		<!-- jsonr：配置檔用人手寫的無轉義格式，讀寫前先在這一層轉成 JSONC。 -->
+		<ProjectReference Include="$(TswgLibsDir)Jsonr/proj/Tsinswreng.CsJsonr/Tsinswreng.CsJsonr.csproj" />
 		<ProjectReference Include="$(TswgLibsDir)CsI18n/proj/Tsinswreng.CsI18n/Tsinswreng.CsI18n.csproj" />
 		<ProjectReference Include="$(TswgLibsDir)CsU128Id/proj/Tsinswreng.CsU128Id/Tsinswreng.CsU128Id.csproj" />
 		<ProjectReference Include="$(TswgLibsDir)CsRefl/proj/Tsinswreng.CsRefl/Tsinswreng.CsRefl.csproj" />
@@ -59,6 +61,7 @@
 			 核心不含任何格式知識，JSON 那包只提供編解碼器，兩者必須成對引用。 -->
 		<ProjectReference Include="$(TswgLibsDir)CsCfg/proj/Tsinswreng.CsCfg/Tsinswreng.CsCfg.csproj" />
 		<ProjectReference Include="$(TswgLibsDir)CsCfg/proj/Tsinswreng.CsCfg.Json/Tsinswreng.CsCfg.Json.csproj" />
+		<ProjectReference Include="$(TswgLibsDir)CsCfg/proj/Tsinswreng.CsCfg.Jsonr/Tsinswreng.CsCfg.Jsonr.csproj" />
 	</ItemGroup>
 
 	<!-- ── 強類型 Id ──

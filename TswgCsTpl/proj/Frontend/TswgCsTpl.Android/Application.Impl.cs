@@ -7,6 +7,7 @@ using Avalonia.Android;
 using Microsoft.Extensions.DependencyInjection;
 
 using TswgCsTpl.Infra;
+using TswgCsTpl.Infra.Cfg;
 using TswgCsTpl.Infra.Log;
 
 public sealed partial class Application{
@@ -19,6 +20,10 @@ public sealed partial class Application{
 	}
 
 	protected override partial AppBuilder CustomizeAppBuilder(AppBuilder Builder){
+		// step 0: 配置是啟動期事實。Android 沒有命令列，走預設位置，
+		//         且必須早於任何讀配置的服務被建立。
+		AppCfg.Inst.Setup(ExternalFilesBaseDirMgr.Inst);
+
 		// step 1: 容器必須在建立視圖之前交給業務層的 Di 門面。
 		//         Ui 層的視圖透過 Di.DiOrMk<T>() 取得 ViewModel，
 		//         晚一步設置就會拿到沒有依賴的物件、或直接拋錯。

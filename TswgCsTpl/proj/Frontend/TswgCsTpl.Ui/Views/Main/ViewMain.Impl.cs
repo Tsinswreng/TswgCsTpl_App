@@ -30,7 +30,8 @@ public partial class ViewMain{
 
 	protected override partial obj Build(VmMain Vm){
 		// 四列：標題／狀態／按鈕／賬戶面板。最後一列用 * 讓賬戶面板吃掉剩餘高度。
-		Root.Rows("Auto,Auto,Auto,*")
+		// 五列：標題／狀態／按鈕／版本資訊／賬戶面板。最後一列用 * 讓賬戶面板吃掉剩餘高度。
+		Root.Rows("Auto,Auto,Auto,Auto,*")
 		.Children(
 			new TextBlock()
 				.With(t => {
@@ -59,10 +60,32 @@ public partial class ViewMain{
 				.Content(Todo.I18n("加一"))
 				.VerticalAlignment(VAlign.Top),
 
+			MkVerPanel(),
+
 			new ViewAccount()
 		);
 
 		return Root;
 	}
-}
 
+	/// 版本資訊面板：一行版本號，底下逐列明細。
+	/// *用 StackPanel 而不是 StackGrid*：列數由清單決定，Grid 要先知道行數。
+	static Control MkVerPanel(){
+		var Panel = new StackPanel{
+			Spacing = 2,
+			Margin = new Thickness(12, 0, 12, 12),
+		};
+		Panel.Children.Add(new TextBlock{
+			Text = Todo.I18n("版本") + " " + ToolAppInfo.MkVersion(),
+			FontSize = 16,
+		});
+		foreach(var Row in ToolAppInfo.MkDetailRows()){
+			Panel.Children.Add(new TextBlock{
+				Text = $"{Row.Label}：{Row.Value}",
+				FontSize = 12,
+				Opacity = 0.7,
+			});
+		}
+		return Panel;
+	}
+}

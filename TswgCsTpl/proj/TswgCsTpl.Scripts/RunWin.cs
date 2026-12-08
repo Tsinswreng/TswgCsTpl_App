@@ -17,7 +17,7 @@ using static Tsinswreng.CsSh.ShGlobal;
 [Doc($$"""
 啟動 `proj/Frontend/TswgCsTpl.Windows` 的 GUI。
 
-不接受參數；只負責啟動，不做發布。要發布產物用 `Build -Target win` 或 `ReleaseLocal`。
+不接受參數；只負責啟動，不做發布。要出產物用 `Pack win`。
 """)]
 internal static partial class RunWin{
 	internal static async Task Main(ISCtx Ctx, CT Ct){

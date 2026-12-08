@@ -3,7 +3,6 @@ namespace TswgCsTpl.Linux;
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCore;
 using TswgCsTpl.Infra;
-using TswgCsTpl.Infra.Cfg;
 using TswgCsTpl.Infra.I18n;
 using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Ui;
@@ -21,18 +20,14 @@ public static class DiLinux {
 		// 1: 應用儲存區根目錄。桌面取可執行檔所在目錄（與 Windows 同一個實現）。
 		z.AddSingleton<I_GetBaseDir>(AppDirBaseDirMgr.Inst);
 
-		// 2: 客戶端配置（雙源）。必須排在 SetupUi 之前——
-		//    UI 的默認語言與服務端位址都是從配置讀的。
-		AppCfg.Inst.Setup(AppDirBaseDirMgr.Inst);
-
-		// 3: 日誌出口：主控台。
+		// 2: 日誌出口：主控台。
 		z.AddAppLog(MkrLogger.Console(App.AppName));
 
-		// 3.5: i18n 來源。排在日誌之後，因為語言包缺失與語言退回都要留痕。
+		// 2.5: i18n 來源。排在日誌之後，因為語言包缺失與語言退回都要留痕。
 		//      必須早於 SetupUi，界面首次組裝就會取文案。
 		AppI18n.Setup(new DirLangPackSrc(AppDirBaseDirMgr.Inst));
 
-		// 4: 共用的 UI 層（內部會先接上共享層的 SetupCore）。
+		// 3: 共用的 UI 層（內部會先接上共享層的 SetupCore）。
 		z.SetupUi();
 
 		return z;

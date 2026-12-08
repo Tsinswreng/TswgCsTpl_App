@@ -28,11 +28,12 @@ public class KeysAppCfg : KeysDeclBase<KeysAppCfg>, IStaticKeysDecl {
 	public static KeyNode<str> Lang = Mk(null, [nameof(Lang)], "zh-Hant");
 
 	[Doc("""
-	引導鍵：GUI 保存的那份配置檔的路徑，相對應用儲存區。
+	引導鍵：GUI 保存的那份配置檔的路徑。相對路徑以應用儲存區為基準，絕對路徑照用。
+	檔案內容是 jsonr，副檔名仍是 `.json`。
 	它可以被開發者那份出廠配置改寫，所以實際位置要在讀過出廠配置之後才決定。
 
 	這裡的默認值是默認檔名的*唯一*出處：不再另設一個同名常量，
 	否則出廠檔把這個鍵設成空串時，就會有兩處都想決定「改用什麼檔名」。
 	""")]
-	public static KeyNode<str> RwCfgPath = Mk(null, [nameof(RwCfgPath)], "App.Rw.jsonc");
+	public static KeyNode<str> RwCfgPath = Mk(null, [nameof(RwCfgPath)], "App.Rw.json");
 }

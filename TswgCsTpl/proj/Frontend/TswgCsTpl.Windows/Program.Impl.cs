@@ -7,6 +7,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Microsoft.Extensions.DependencyInjection;
 
 using TswgCsTpl.Infra;
+using TswgCsTpl.Infra.Cfg;
 using TswgCsTpl.Infra.Log;
 using TswgCsTpl.Ui;
 
@@ -17,6 +18,11 @@ public static partial class Program{
 		// step 1: 先建容器並交給業務層的 Di 門面。
 		//         Ui 層的視圖透過 Di.DiOrMk<T>() 取得 ViewModel，
 		//         故這一步必須早於任何視圖被建立。
+		// 配置是啟動期事實：先讀 --cfg、把兩個源接起來，再建容器。
+		// 其餘參數照舊交給 Avalonia。
+		var RoCfgPath = AppCfg.ParseRoCfgPath(Args);
+		AppCfg.Inst.Setup(AppDirBaseDirMgr.Inst, RoCfgPath);
+
 		Di.SvcProvider = MkServices();
 
 		// step 2: 桌面生命週期。本應用只有一個視窗，關掉它就等於退出。
