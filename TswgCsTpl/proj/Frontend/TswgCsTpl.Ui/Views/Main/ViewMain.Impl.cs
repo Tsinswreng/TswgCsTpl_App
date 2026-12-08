@@ -60,7 +60,7 @@ public partial class ViewMain{
 				.Content(Todo.I18n("加一"))
 				.VerticalAlignment(VAlign.Top),
 
-			MkVerPanel(),
+			MkVerPanel(Vm),
 
 			new ViewAccount()
 		);
@@ -68,24 +68,28 @@ public partial class ViewMain{
 		return Root;
 	}
 
-	/// 版本資訊面板：一行版本號，底下逐列明細。
-	/// *用 StackPanel 而不是 StackGrid*：列數由清單決定，Grid 要先知道行數。
-	static Control MkVerPanel(){
-		var Panel = new StackPanel{
-			Spacing = 2,
-			Margin = new Thickness(12, 0, 12, 12),
-		};
-		Panel.Children.Add(new TextBlock{
-			Text = Todo.I18n("版本") + " " + ToolAppInfo.MkVersion(),
-			FontSize = 16,
-		});
-		foreach(var Row in ToolAppInfo.MkDetailRows()){
-			Panel.Children.Add(new TextBlock{
-				Text = $"{Row.Label}：{Row.Value}",
-				FontSize = 12,
-				Opacity = 0.7,
-			});
+	// 版本面板：版本號一行，底下逐列明細。
+	// 明細的列數由資料決定，故先建清單再一次性交給 Children；
+	// 這樣控件樹的形狀仍然只看 Build／MkXxx 兩處，不必在迴圈裡邊建邊插。
+	public partial Control MkVerPanel(VmMain Vm){
+		var Lines = new List<Control>();
+		foreach(var One in Vm.VerDetails){
+			Lines.Add(new TextBlock().Text(One));
 		}
+
+		var Panel = new StackPanel()
+			.With(p => p.Spacing = 2)
+			.Margin(new Thickness(12, 0, 12, 12));
+
+		Panel.Children.Add(
+			new TextBlock()
+				.With(t => {
+					_TxtVersion = t;
+				})
+				.Text(Todo.I18n("版本") + " " + Vm.Version)
+		);
+		Panel.Children.AddRange(Lines);
+
 		return Panel;
 	}
 }

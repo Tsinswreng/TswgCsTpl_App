@@ -16,8 +16,7 @@ public partial class VmMain : AppVmBase, IMk<VmMain>{
 本示範沒有依賴，故 `Mk()` 造出來的實例就是完整可用的。
 設為 protected：禁止外部直接 new（一律走依賴注入或 `Mk()`）。
 ")]
-	protected VmMain(){
-	}
+	protected partial VmMain();
 
 	[Doc(@"不注入依賴的建立方式。`Di.DiOrMk<VmMain>()` 在容器沒有註冊時會退回它。
 不能定義多個 public 構造器，否則依賴注入無法確定該用哪一個。
@@ -39,6 +38,21 @@ public partial class VmMain : AppVmBase, IMk<VmMain>{
 		get;
 		set{ SetProperty(ref field, value); }
 	} = Todo.I18n("就緒");
+
+
+	[Doc(@"版本號，取自內嵌的 manifest.json；只在建立時算一次，之後不變。
+狀態由 ViewModel 提供、不讓視圖自己去讀：讀檔與格式化的細節留在這一層，
+視圖只負責顯示。")]
+	public str Version{
+		get;
+	} = "";
+
+	[Doc(@"版本明細，每列是一個「名目：值」的字串。
+順序即顯示順序；空的項目在建表時就剔掉，故這裡不會有空白行。
+同樣只在建立時算一次，沒有通知需求，故是唯讀屬性。")]
+	public IList<str> VerDetails{
+		get;
+	} = [];
 
 	[Doc("計數加一並更新狀態文字。同步、無耗時操作，故可直接給按鈕的點擊事件綁定。")]
 	public partial void AddOne();

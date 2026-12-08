@@ -43,6 +43,17 @@ View 只能有無參構造器：Declarative 的視圖工廠與依賴注入都依
 	[Doc("「加一」按鈕。點擊即呼叫 `VmMain.AddOne`。")]
 	public Button? _BtnAdd;
 
+	[Doc("版本資訊面板的版本號文字。綁定的值來自 `VmMain.Version`。")]
+	public TextBlock? _TxtVersion;
+
+	[Doc(@"版本資訊面板：一行版本號，底下逐列明細。
+*為什麼是子區塊而不是獨立的 View*：它純展示、沒有自己的狀態與命令，
+做成 View/Vm 只會多出兩個空殼檔案。故留在主視圖裡，資料由 `VmMain` 提供。
+#Prm[本視圖的 ViewModel]
+#Rtn[面板的控件]
+")]
+	public partial Control MkVerPanel(VmMain Vm);
+
 	[Doc(@"建立本視圖的樣式。
 樣式只有一條（按鈕的統一間距與最小寬度），故直接在此建立，不另抽方法。
 #Rtn[樣式組；Declarative 會把它併進本視圖的樣式表。]
